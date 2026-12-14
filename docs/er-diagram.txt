@@ -1,0 +1,101 @@
+EV Charging Aggregator - Entity Relationship Diagram
+====================================================
+
+ENTITIES:
+--------
+
+1. users
+   - id (PK, Generated)
+   - email (Unique, Not Null)
+   - password_hash (Not Null) - never returned in responses
+   - role (ENUM: DRIVER, OPERATOR, ADMIN)
+   - username (Unique, Not Null)
+   - created_at
+
+2. stations
+   - id (PK, Generated)
+   - external_id (Unique, Not Null) - CPO identifier
+   - name (Not Null)
+   - geohash (Not Null) - 4-char for search
+   - latitude (Not Null)
+   - longitude (Not Null)
+   - connector_type (ENUM: CCS, CHADEMO, TYPE_2, TESLA, J1772)
+   - power_kw (Not Null)
+   - price_per_kwh (Not Null)
+   - operator_id (Not Null) - UUID of operating company
+   - is_active (Default true)
+   - created_at
+   - status (ENUM: AVAILABLE, IN_USE, OUT_OF_SERVICE, MAINTENANCE)
+
+3. payments
+   - id (PK, Generated)
+   - idempotency_key (Unique, Not Null)
+   - amount (Not Null)
+   - status (ENUM: PENDING, COMPLETED, FAILED, REFUNDED)
+   - transaction_id - From gateway, null if not yet processed
+   - gateway_mode (Not Null) - success, failure, slow
+   - created_at
+   - updated_at
+
+4. outbox_events
+   - id (PK, Generated)
+   - trace_id (Unique, Not Null) - For distributed tracing
+   - type (Not Null) - e.g., "payment.processed", "station.updated"
+   - payload (JSON) - Serialized event data
+   - created_at (Not Null)
+   - sent_at
+   - status (ENUM: PENDING, SENT, FAILED)
+
+5. reservations
+   - id (PK, Generated)
+   - idempotency_key (Unique, Not Null)
+   - charger_id (FK, Not Null) - References charger slot
+   - user_id (Not Null)
+   - start_time (Not Null)
+   - end_time (Not Null)
+   - status (ENUM: PENDING_PAYMENT, CONFIRMED, IN_PROGRESS, COMPLETED, CANCELLED, EXPIRED, NO_SHOW)
+   - created_at
+   - updated_at
+
+RELATIONSHIPS:
+--------------
+
+- users : stations = 1:N (Operator manages stations)
+  - User.role → determines access level
+  - Station.operator_id → which operator owns the station
+
+- payments : users = 1:N (User makes payments)
+  - Payment.idempotency_key → unique per user transaction
+
+- reservations : users = 1:N (User makes reservations)
+  - Reservation.user_id → who made the reservation
+
+- reservations : stations/chargers = 1:N (Per charger slot)
+  - Reservation.charger_id → specific charging slot
+  - PostgreSQL exclusion constraint on time ranges per charger
+
+INDEXES & CONSTRAINTS:
+----------------------
+
+- users: PRIMARY KEY(id), UNIQUE(email), UNIQUE(username)
+- stations: PRIMARY KEY(id), INDEX(geohash), INDEX(connector_type), INDEX(is_active)
+- payments: PRIMARY KEY(id), UNIQUE(idempotency_key)
+- outbox_events: PRIMARY KEY(id), INDEX(trace_id), INDEX(status)
+- reservations: PRIMARY KEY(id), UNIQUE(idempotency_key), INDEX(charger_id)
+  - EXCLUSION constraint: NO OVERLAP OF TIME RANGES WHERE charger_id = CONSTANT
+
+SEARCH CAPABILITY:
+------------------
+
+Geohash-based search:
+- Query uses geohash prefix matching
+- Filters: connector_type, min_power_kwh, max_price_per_kwh
+- Must be p95 < 300ms over 20,000 seeded chargers
+
+CACHING LAYER:
+--------------
+
+L1: Caffeine - stations, tariffs, operator config
+L2: Redis - JSON serialisation for search results by geohash and filters
+Read path: L1 → L2 → database
+If Redis is stopped, reads fall back to database without errors

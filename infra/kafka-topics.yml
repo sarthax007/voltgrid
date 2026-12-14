@@ -1,0 +1,56 @@
+# Kafka Topics Definition (Task 9)
+# Topics created from design with keys and partitions
+
+topic: station-updated
+partitions: 6
+replication-factor: 1
+config:
+  cleanup.policy: delete
+  retention.ms: 604800000  # 7 days
+  key: station_id
+  value: station_event_json
+
+topic: l1-clear
+partitions: 3
+replication-factor: 1
+config:
+  cleanup.policy: delete
+  retention.ms: 86400000  # 1 day
+  key: operator_id
+  value: l1_clear_event_json
+
+topic: payment-processed
+partitions: 6
+replication-factor: 1
+config:
+  cleanup.policy: delete
+  retention.ms: 604800000  # 7 days
+  key: payment_id
+  value: payment_event_json
+
+topic: payment-failed
+partitions: 3
+replication-factor: 1
+config:
+  cleanup.policy: delete
+  retention.ms: 2592000000  # 30 days
+  key: payment_id
+  value: payment_failure_json
+
+topic: reservation-updated
+partitions: 6
+replication-factor: 1
+config:
+  cleanup.policy: delete
+  retention.ms: 604800000  # 7 days
+  key: reservation_id
+  value: reservation_event_json
+
+topic: reservation-expired
+partitions: 3
+replication-factor: 1
+config:
+  cleanup.policy: delete
+  retention.ms: 2592000000  # 30 days
+  key: reservation_id
+  value: reservation_expired_json
