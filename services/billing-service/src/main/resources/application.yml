@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: billing-service
+  config:
+    import: optional:file:.env[.properties],optional:file:../.env[.properties],optional:file:../../.env[.properties]
+
+server:
+  port: ${BILLING_SERVICE_PORT:8087}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+voltgrid:
+  env: ${VOLTGRID_ENV:}
+  security:
+    jwt-secret: ${APP_JWT_SECRET:}
+    internal-token-secret: ${APP_INTERNAL_TOKEN_SECRET:}
+  redis:
+    host: ${REDIS_HOST:}
+    port: ${REDIS_PORT:}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:}

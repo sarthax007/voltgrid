@@ -11,19 +11,20 @@ logs/
 
 # Maven
 /target/
-/*.iml
+**/target/
+*.iml
 /.mvn/werf/
-/**/target/**/
-/**/.mvn/**/
 
 # Spring Boot
 /.mvn/wrapper/jar
 
 # Node.js
 /node_modules/
-/*.tsbuildinfo
+**/node_modules/
+*.tsbuildinfo
 /dist/
-/*.tbr
+**/dist/
+*.tbr
 
 # Environment variables
 .env

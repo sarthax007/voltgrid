@@ -1,91 +1,114 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:16
+    container_name: voltgrid-postgres
     environment:
       POSTGRES_USER: evuser
       POSTGRES_PASSWORD: evpass
       POSTGRES_DB: evcharging
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5433}:5432"
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "evuser", "-d", "evcharging"]
+      test: ["CMD-SHELL", "pg_isready -U evuser -d evcharging"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
     networks:
       - ev-network
 
   redis:
     image: redis:7-alpine
+    container_name: voltgrid-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
     ports:
       - "6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 5s
-      retries: 5
-    networks:
-      - ev-network
-
-  kafka:
-    image: confluentinc/cp-kafka:7.5.0
-    depends_on:
-      - zookeeper
-    ports:
-      - "9092:9092"
-    environment:
-      KAFKA_BROKER_ID: 1
-      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-    healthcheck:
-      test: ["CMD", "kafka-topics", "--bootstrap-server", "localhost:9092", "--list"]
-      interval: 10s
-      timeout: 10s
-      retries: 5
+      retries: 10
     networks:
       - ev-network
 
   zookeeper:
     image: confluentinc/cp-zookeeper:7.5.0
+    container_name: voltgrid-zookeeper
     ports:
       - "2181:2181"
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
       ZOOKEEPER_TICK_TIME: 2000
     healthcheck:
-      test: ["CMD", "echo", "srvr", "|", "nc", "localhost", "2181"] # simplified
+      test: ["CMD-SHELL", "cub zk-ready localhost:2181 5"]
       interval: 5s
-      timeout: 5s
-      retries: 5
+      timeout: 10s
+      retries: 10
+    networks:
+      - ev-network
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: voltgrid-kafka
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29092,PLAINTEXT_HOST://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:9092"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
     networks:
       - ev-network
 
   kafka-ui:
-    image: provensi/kafka-ui:latest
+    image: provectuslabs/kafka-ui:latest
+    container_name: voltgrid-kafka-ui
     depends_on:
-      - kafka
+      kafka:
+        condition: service_healthy
     ports:
-      - "8080:8080"
+      - "8095:8080"
     environment:
-      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: localhost:9092
-      KAFKA_CLUSTERS_0_ZOOKEEPER: localhost:2181
+      KAFKA_CLUSTERS_0_NAME: voltgrid-local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
     networks:
       - ev-network
 
   pgadmin:
     image: dpage/pgadmin4:latest
+    container_name: voltgrid-pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@evcharging.com
       PGADMIN_DEFAULT_PASSWORD: admin123
     ports:
-      - "8081:80"
+      - "8096:80"
     networks:
       - ev-network
 
 volumes:
   postgres_data:
+  redis_data:
+
+networks:
+  ev-network:
+    driver: bridge

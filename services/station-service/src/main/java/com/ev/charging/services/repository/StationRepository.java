@@ -18,7 +18,7 @@ public interface StationRepository extends JpaRepository<Station, Long> {
            "AND s.connectorType = :connector " +
            "AND s.powerKw >= :minPower " +
            "AND s.pricePerKwh <= :maxPrice " +
-           "AND s.is_active = true")
+           "AND s.isActive = true")
     List<Station> searchByFilters(
             @Param("prefix") String geohashPrefix,
             @Param("connector") Station.ConnectorType connector,
@@ -28,6 +28,6 @@ public interface StationRepository extends JpaRepository<Station, Long> {
     // Search within radius - approximate using geohash prefix
     @Query("SELECT s FROM Station s " +
            "WHERE s.geohash LIKE :prefix " +
-           "AND s.is_active = true")
+           "AND s.isActive = true")
     List<Station> searchByGeohashPrefix(@Param("prefix") String prefix);
 }

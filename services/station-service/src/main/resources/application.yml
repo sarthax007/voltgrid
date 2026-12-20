@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: station-service
+  config:
+    import: optional:file:.env[.properties],optional:file:../.env[.properties],optional:file:../../.env[.properties]
+  datasource:
+    url: ${DB_URL:}
+    username: ${DB_USER:}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+  flyway:
+    user: ${DB_USER:}
+    password: ${DB_PASSWORD:}
+    locations: classpath:db/migration
+    schemas: station_schema
+    baseline-on-migrate: true
+
+server:
+  port: ${STATION_SERVICE_PORT:8082}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+voltgrid:
+  env: ${VOLTGRID_ENV:}
+  security:
+    jwt-secret: ${APP_JWT_SECRET:}
+    internal-token-secret: ${APP_INTERNAL_TOKEN_SECRET:}
+  redis:
+    host: ${REDIS_HOST:}
+    port: ${REDIS_PORT:}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:}
