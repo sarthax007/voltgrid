@@ -1,6 +1,7 @@
 package com.ev.charging.services.service;
 
 import com.ev.charging.services.model.User;
+import com.ev.charging.services.model.User.Role;
 import com.ev.charging.services.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,8 +24,10 @@ public class UserService {
 
     @Transactional
     public User login(String identifier, String rawPassword) {
-        User user = userRepository.findByEmail(identifier)
-                .orElseGet(() -> userRepository.findByUsername(identifier));
+        User user = userRepository.findByUsername(identifier);
+        if (user == null) {
+            user = userRepository.findByEmail(identifier);
+        }
 
         if (user == null || !passwordEncoder.matches(rawPassword, user.getPasswordHash())) {
             throw new IllegalArgumentException("Invalid credentials");

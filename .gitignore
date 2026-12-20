@@ -1,0 +1,45 @@
+# See https://github.com/github/gitignore for additional configurations
+
+# Language specific
+.gitignore/.java.gitignore
+.gitignore/.css.gitignore
+.gitignore/.html.gitignore
+
+# Logs
+logs/
+*.log
+
+# Maven
+/target/
+/*.iml
+/.mvn/werf/
+/**/target/**/
+/**/.mvn/**/
+
+# Spring Boot
+/.mvn/wrapper/jar
+
+# Node.js
+/node_modules/
+/*.tsbuildinfo
+/dist/
+/*.tbr
+
+# Environment variables
+.env
+
+# Docker
+.dockerinit
+
+# Idea
+.idea/
+*.iws
+*.iml
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db
