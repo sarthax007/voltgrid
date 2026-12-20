@@ -1,8 +1,16 @@
 spring:
   application:
     name: availability-service
+  threads:
+    virtual:
+      enabled: true
   config:
     import: optional:file:.env[.properties],optional:file:../.env[.properties],optional:file:../../.env[.properties]
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 500ms
 
 server:
   port: ${AVAILABILITY_SERVICE_PORT:8083}
@@ -11,10 +19,13 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics,prometheus
   endpoint:
     health:
       show-details: always
+  health:
+    redis:
+      enabled: false
 
 voltgrid:
   env: ${VOLTGRID_ENV:}
@@ -26,3 +37,7 @@ voltgrid:
     port: ${REDIS_PORT:}
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:}
+
+availability:
+  status-ttl-seconds: ${AVAILABILITY_STATUS_TTL_SECONDS:25}
+  status-jitter-seconds: ${AVAILABILITY_STATUS_JITTER_SECONDS:5}

@@ -1,14 +1,12 @@
 package com.ev.charging.services.station.service;
 
 import com.ev.charging.services.model.Charger;
-import com.ev.charging.services.model.Operator;
 import com.ev.charging.services.model.Station;
-import com.ev.charging.services.model.Tariff;
 import com.ev.charging.services.repository.ChargerRepository;
-import com.ev.charging.services.repository.OperatorRepository;
 import com.ev.charging.services.repository.StationRepository;
-import com.ev.charging.services.repository.TariffRepository;
+import com.ev.charging.services.station.cache.TwoTierCacheService;
 import com.ev.charging.services.station.dto.ConnectorSummaryDto;
+import com.ev.charging.services.station.dto.OperatorDto;
 import com.ev.charging.services.station.dto.StationSearchItemDto;
 import com.ev.charging.services.station.dto.StationSearchPageDto;
 import com.ev.charging.services.station.dto.TariffDto;
@@ -18,12 +16,16 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
-import java.util.Collections;
+import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
@@ -38,11 +40,9 @@ public class StationGeoSearchService {
     private final NamedParameterJdbcTemplate jdbcTemplate;
     private final StationRepository stationRepository;
     private final ChargerRepository chargerRepository;
-    private final OperatorRepository operatorRepository;
-    private final TariffRepository tariffRepository;
     private final StationManagementService managementService;
+    private final TwoTierCacheService cacheService;
 
-    @Transactional(readOnly = true)
     public StationSearchPageDto search(
             double lat,
             double lng,
@@ -58,6 +58,63 @@ public class StationGeoSearchService {
         double[] box = GeohashUtil.boundingBox(lat, lng, radiusKm);
         int prefixLen = GeohashUtil.precisionForRadiusKm(radiusKm);
         List<String> prefixes = GeohashUtil.geohashPrefixesForRadius(lat, lng, radiusKm);
+
+        String searchKey = buildSearchCacheKey(
+                prefixes, lat, lng, radiusKm, connector, minPowerKw, minPrice, maxPrice, page, size);
+        return cacheService.getOrLoadSearch(searchKey, () -> executeSearchQuery(
+                lat, lng, radiusKm, connector, minPowerKw, minPrice, maxPrice, page, size, box, prefixLen, prefixes));
+    }
+
+    public static String buildSearchCacheKey(
+            List<String> prefixes,
+            double lat,
+            double lng,
+            double radiusKm,
+            Station.ConnectorType connector,
+            Integer minPowerKw,
+            Double minPrice,
+            Double maxPrice,
+            int page,
+            int size) {
+        String primaryPrefix = prefixes.isEmpty() ? "none" : prefixes.getFirst();
+        String canonical = String.format(
+                Locale.ROOT,
+                "gh=%s|lat=%.4f|lng=%.4f|r=%.3f|c=%s|p=%s|minP=%s|maxP=%s|pg=%d|sz=%d",
+                String.join(",", prefixes),
+                lat,
+                lng,
+                radiusKm,
+                connector != null ? connector.name() : "ALL",
+                minPowerKw != null ? minPowerKw : "ANY",
+                minPrice != null ? String.format(Locale.ROOT, "%.2f", minPrice) : "ANY",
+                maxPrice != null ? String.format(Locale.ROOT, "%.2f", maxPrice) : "ANY",
+                page,
+                size);
+        return primaryPrefix + ":" + sha256Short(canonical);
+    }
+
+    private static String sha256Short(String input) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(input.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest).substring(0, 32);
+        } catch (NoSuchAlgorithmException ex) {
+            throw new IllegalStateException("SHA-256 unavailable", ex);
+        }
+    }
+
+    private StationSearchPageDto executeSearchQuery(
+            double lat,
+            double lng,
+            double radiusKm,
+            Station.ConnectorType connector,
+            Integer minPowerKw,
+            Double minPrice,
+            Double maxPrice,
+            int page,
+            int size,
+            double[] box,
+            int prefixLen,
+            List<String> prefixes) {
 
         String distanceExpr = "(" + EARTH_RADIUS_KM + " * 2.0 * ASIN(SQRT(LEAST(1.0, "
                 + "POWER(SIN(RADIANS(s.latitude - :lat) / 2.0), 2) + "
@@ -173,15 +230,15 @@ public class StationGeoSearchService {
                 .distinct()
                 .toList();
 
-        Map<Long, Operator> operatorMap = operatorIds.isEmpty()
-                ? Collections.emptyMap()
-                : operatorRepository.findAllById(operatorIds).stream()
-                        .collect(Collectors.toMap(Operator::getId, Function.identity()));
-
-        Map<Long, List<Tariff>> tariffsByOperator = operatorIds.isEmpty()
-                ? Collections.emptyMap()
-                : tariffRepository.findByOperatorIdIn(operatorIds).stream()
-                        .collect(Collectors.groupingBy(Tariff::getOperatorId));
+        Map<Long, OperatorDto> operatorMap = new HashMap<>();
+        Map<Long, List<TariffDto>> tariffsByOperator = new HashMap<>();
+        for (Long operatorId : operatorIds) {
+            OperatorDto opDto = managementService.findOperatorCachedOrNull(operatorId, null);
+            if (opDto != null) {
+                operatorMap.put(operatorId, opDto);
+            }
+            tariffsByOperator.put(operatorId, managementService.getActiveScopeTariffsCached(operatorId, null));
+        }
 
         Instant now = Instant.now();
         List<StationSearchItemDto> items = hits.stream()
@@ -192,11 +249,11 @@ public class StationGeoSearchService {
                     }
                     List<Charger> chargers = chargersByStation.getOrDefault(s.getId(), List.of());
                     List<ConnectorSummaryDto> connectors = managementService.summarizeConnectors(s, chargers);
-                    Operator op = s.getOperatorPk() != null ? operatorMap.get(s.getOperatorPk()) : null;
-                    List<Tariff> opTariffs = s.getOperatorPk() != null
+                    OperatorDto op = s.getOperatorPk() != null ? operatorMap.get(s.getOperatorPk()) : null;
+                    List<TariffDto> opTariffs = s.getOperatorPk() != null
                             ? tariffsByOperator.getOrDefault(s.getOperatorPk(), List.of())
                             : List.of();
-                    TariffDto activeTariff = managementService.resolveActiveTariff(s, opTariffs, now);
+                    TariffDto activeTariff = managementService.resolveActiveTariffFromDtos(s, opTariffs, now);
                     return new StationSearchItemDto(
                             s.getId(),
                             s.getExternalId(),
@@ -207,7 +264,7 @@ public class StationGeoSearchService {
                             s.getLongitude(),
                             Math.round(hit.distanceKm() * 1000.0) / 1000.0,
                             s.getOperatorId(),
-                            op != null ? op.getName() : s.getOperatorId(),
+                            op != null ? op.name() : s.getOperatorId(),
                             s.getStatus(),
                             s.getPricePerKwh(),
                             connectors,

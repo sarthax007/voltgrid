@@ -8,6 +8,7 @@ import com.ev.charging.services.repository.ChargerRepository;
 import com.ev.charging.services.repository.OperatorRepository;
 import com.ev.charging.services.repository.StationRepository;
 import com.ev.charging.services.repository.TariffRepository;
+import com.ev.charging.services.station.cache.TwoTierCacheService;
 import com.ev.charging.services.station.dto.ChargerDto;
 import com.ev.charging.services.station.dto.ChargerRequest;
 import com.ev.charging.services.station.dto.ConnectorSummaryDto;
@@ -42,6 +43,7 @@ public class StationManagementService {
     private final StationRepository stationRepository;
     private final ChargerRepository chargerRepository;
     private final TariffRepository tariffRepository;
+    private final TwoTierCacheService cacheService;
 
     @Transactional
     public OperatorDto createOperator(OperatorRequest request, StationUserPrincipal principal) {
@@ -57,19 +59,57 @@ public class StationManagementService {
                 ? request.commissionPct() : new BigDecimal("10.00"));
         operator.setStatus(request.status() != null
                 ? request.status() : Operator.OperatorStatus.ACTIVE);
-        return OperatorDto.from(operatorRepository.save(operator));
+        Operator saved = operatorRepository.save(operator);
+        cacheService.evictOperator(saved.getId(), saved.getOperatorCode());
+        return OperatorDto.from(saved);
     }
 
-    @Transactional(readOnly = true)
     public List<OperatorDto> listOperators() {
-        return operatorRepository.findAll().stream()
-                .map(OperatorDto::from)
-                .toList();
+        return cacheService.getOrLoadAllOperators(
+                () -> operatorRepository.findAll().stream().map(OperatorDto::from).toList());
     }
 
-    @Transactional(readOnly = true)
     public OperatorDto getOperator(Long operatorId) {
-        return OperatorDto.from(findOperatorOrThrow(operatorId));
+        return cacheService.getOrLoadOperator(operatorId, () -> OperatorDto.from(findOperatorOrThrow(operatorId)));
+    }
+
+    public OperatorDto findOperatorCachedOrNull(Long operatorPk, String operatorCode) {
+        if (operatorPk != null) {
+            try {
+                return cacheService.getOrLoadOperator(
+                        operatorPk, () -> OperatorDto.from(findOperatorOrThrow(operatorPk)));
+            } catch (ResponseStatusException ex) {
+                return null;
+            }
+        }
+        if (operatorCode != null && !operatorCode.isBlank()) {
+            try {
+                return cacheService.getOrLoadOperatorByCode(
+                        operatorCode,
+                        () -> operatorRepository.findByOperatorCode(operatorCode)
+                                .map(OperatorDto::from)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND, "Operator not found")));
+            } catch (ResponseStatusException ex) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    public List<TariffDto> getActiveScopeTariffsCached(Long operatorPk, Long stationId) {
+        if (operatorPk != null) {
+            return cacheService.getOrLoadOperatorTariffs(
+                    operatorPk,
+                    () -> tariffRepository.findByOperatorId(operatorPk).stream()
+                            .map(TariffDto::from)
+                            .toList());
+        }
+        return cacheService.getOrLoadStationTariffs(
+                stationId,
+                () -> tariffRepository.findByStationId(stationId).stream()
+                        .map(TariffDto::from)
+                        .toList());
     }
 
     @Transactional
@@ -82,6 +122,7 @@ public class StationManagementService {
         Station station = new Station();
         applyStationFields(station, request, operator);
         Station saved = stationRepository.save(station);
+        cacheService.evictStation(saved.getId());
         return buildStationDetail(saved, operator);
     }
 
@@ -100,6 +141,7 @@ public class StationManagementService {
         }
         applyStationFields(station, request, targetOperator);
         Station saved = stationRepository.save(station);
+        cacheService.evictStation(saved.getId());
         return buildStationDetail(saved, targetOperator);
     }
 
@@ -109,13 +151,41 @@ public class StationManagementService {
         Operator operator = resolveStationOperator(station);
         verifyOperatorOwnership(operator, principal);
         stationRepository.delete(station);
+        cacheService.evictStation(stationId);
     }
 
-    @Transactional(readOnly = true)
     public StationDetailDto getStationDetail(Long stationId) {
+        return cacheService.getOrLoadStation(stationId, () -> loadStationDetailFromDb(stationId));
+    }
+
+    private StationDetailDto loadStationDetailFromDb(Long stationId) {
         Station station = findStationOrThrow(stationId);
-        Operator operator = resolveStationOperatorOrNull(station);
-        return buildStationDetail(station, operator);
+        OperatorDto operator = findOperatorCachedOrNull(station.getOperatorPk(), station.getOperatorId());
+        List<Charger> chargers = chargerRepository.findByStationId(station.getId());
+        List<ChargerDto> chargerDtos = chargers.stream().map(ChargerDto::from).toList();
+        List<ConnectorSummaryDto> connectors = summarizeConnectors(station, chargers);
+        Long resolvedOperatorPk = operator != null ? operator.id() : station.getOperatorPk();
+        List<TariffDto> tariffs = getActiveScopeTariffsCached(resolvedOperatorPk, station.getId());
+        TariffDto activeTariff = resolveActiveTariffFromDtos(station, tariffs, Instant.now());
+
+        return new StationDetailDto(
+                station.getId(),
+                station.getExternalId(),
+                station.getName(),
+                station.getAddress(),
+                station.getGeohash(),
+                station.getLatitude(),
+                station.getLongitude(),
+                station.getOperatorId(),
+                station.getOperatorPk(),
+                operator != null ? operator.name() : station.getOperatorId(),
+                station.isActive(),
+                station.getStatus(),
+                station.getPricePerKwh(),
+                chargerDtos,
+                connectors,
+                activeTariff,
+                station.getCreatedAt());
     }
 
     @Transactional
@@ -131,7 +201,9 @@ public class StationManagementService {
         charger.setConnectorType(request.connectorType());
         charger.setPowerKw(request.powerKw());
         charger.setStatus(request.status() != null ? request.status() : Charger.ChargerStatus.AVAILABLE);
-        return ChargerDto.from(chargerRepository.save(charger));
+        Charger saved = chargerRepository.save(charger);
+        cacheService.evictStation(stationId);
+        return ChargerDto.from(saved);
     }
 
     @Transactional
@@ -154,7 +226,9 @@ public class StationManagementService {
         if (request.status() != null) {
             charger.setStatus(request.status());
         }
-        return ChargerDto.from(chargerRepository.save(charger));
+        Charger saved = chargerRepository.save(charger);
+        cacheService.evictStation(stationId);
+        return ChargerDto.from(saved);
     }
 
     @Transactional
@@ -163,6 +237,7 @@ public class StationManagementService {
         verifyOperatorOwnership(resolveStationOperator(station), principal);
         Charger charger = findChargerOnStationOrThrow(stationId, chargerId);
         chargerRepository.delete(charger);
+        cacheService.evictStation(stationId);
     }
 
     @Transactional
@@ -178,7 +253,9 @@ public class StationManagementService {
         tariff.setIdleFeePerMin(request.idleFeePerMin() != null ? request.idleFeePerMin() : BigDecimal.ZERO);
         tariff.setValidFrom(request.validFrom());
         tariff.setValidTo(request.validTo());
-        return TariffDto.from(tariffRepository.save(tariff));
+        Tariff saved = tariffRepository.save(tariff);
+        cacheService.evictTariffScope(saved.getOperatorId(), saved.getStationId());
+        return TariffDto.from(saved);
     }
 
     @Transactional
@@ -191,6 +268,8 @@ public class StationManagementService {
         verifyOperatorOwnership(targetOperator, principal);
         validateTariffReferences(targetOperator.getId(), request);
 
+        Long previousOperatorId = tariff.getOperatorId();
+        Long previousStationId = tariff.getStationId();
         tariff.setOperatorId(targetOperator.getId());
         tariff.setStationId(request.stationId());
         tariff.setChargerId(request.chargerId());
@@ -198,7 +277,10 @@ public class StationManagementService {
         tariff.setIdleFeePerMin(request.idleFeePerMin() != null ? request.idleFeePerMin() : BigDecimal.ZERO);
         tariff.setValidFrom(request.validFrom());
         tariff.setValidTo(request.validTo());
-        return TariffDto.from(tariffRepository.save(tariff));
+        Tariff saved = tariffRepository.save(tariff);
+        cacheService.evictTariffScope(previousOperatorId, previousStationId);
+        cacheService.evictTariffScope(saved.getOperatorId(), saved.getStationId());
+        return TariffDto.from(saved);
     }
 
     @Transactional
@@ -206,7 +288,10 @@ public class StationManagementService {
         Tariff tariff = tariffRepository.findById(tariffId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tariff not found"));
         verifyOperatorOwnership(findOperatorOrThrow(tariff.getOperatorId()), principal);
+        Long operatorId = tariff.getOperatorId();
+        Long stationId = tariff.getStationId();
         tariffRepository.delete(tariff);
+        cacheService.evictTariffScope(operatorId, stationId);
     }
 
     public List<ConnectorSummaryDto> summarizeConnectors(Station station, List<Charger> chargers) {
@@ -226,16 +311,22 @@ public class StationManagementService {
     }
 
     public TariffDto resolveActiveTariff(Station station, List<Tariff> operatorTariffs, Instant now) {
+        return resolveActiveTariffFromDtos(
+                station,
+                operatorTariffs.stream().map(TariffDto::from).toList(),
+                now);
+    }
+
+    public TariffDto resolveActiveTariffFromDtos(Station station, List<TariffDto> operatorTariffs, Instant now) {
         return operatorTariffs.stream()
                 .filter(t -> isActiveAt(t, now))
-                .filter(t -> (t.getStationId() != null && t.getStationId().equals(station.getId()))
-                        || (t.getStationId() == null && t.getChargerId() == null))
+                .filter(t -> (t.stationId() != null && t.stationId().equals(station.getId()))
+                        || (t.stationId() == null && t.chargerId() == null))
                 .sorted(Comparator
-                        .comparing((Tariff t) -> t.getStationId() != null ? 0 : 1)
-                        .thenComparing(Tariff::getValidFrom, Comparator.reverseOrder())
-                        .thenComparing(Tariff::getId, Comparator.reverseOrder()))
+                        .comparing((TariffDto t) -> t.stationId() != null ? 0 : 1)
+                        .thenComparing(TariffDto::validFrom, Comparator.reverseOrder())
+                        .thenComparing(TariffDto::id, Comparator.reverseOrder()))
                 .findFirst()
-                .map(TariffDto::from)
                 .orElse(null);
     }
 
@@ -304,9 +395,9 @@ public class StationManagementService {
         }
     }
 
-    private boolean isActiveAt(Tariff tariff, Instant now) {
-        return !tariff.getValidFrom().isAfter(now)
-                && (tariff.getValidTo() == null || tariff.getValidTo().isAfter(now));
+    private boolean isActiveAt(TariffDto tariff, Instant now) {
+        return !tariff.validFrom().isAfter(now)
+                && (tariff.validTo() == null || tariff.validTo().isAfter(now));
     }
 
     private Operator findOperatorOrThrow(Long operatorId) {

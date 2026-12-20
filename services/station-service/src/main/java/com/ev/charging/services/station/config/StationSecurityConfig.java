@@ -28,7 +28,13 @@ public class StationSecurityConfig {
                         .authenticationEntryPoint(errorHandler)
                         .accessDeniedHandler(errorHandler))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/actuator/health", "/actuator/info").permitAll()
+                        .requestMatchers(
+                                "/actuator/health",
+                                "/actuator/info",
+                                "/actuator/metrics",
+                                "/actuator/metrics/**",
+                                "/actuator/prometheus")
+                        .permitAll()
                         .requestMatchers(HttpMethod.GET, "/v1/stations/**", "/v1/operators/**", "/v1/tariffs/**")
                         .permitAll()
                         .requestMatchers("/v1/operators/**", "/v1/stations/**", "/v1/chargers/**", "/v1/tariffs/**")
