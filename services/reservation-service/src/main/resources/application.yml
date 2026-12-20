@@ -20,6 +20,11 @@ spring:
     create-schemas: true
     baseline-on-migrate: true
     init-sqls: CREATE EXTENSION IF NOT EXISTS btree_gist;
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 500ms
 
 server:
   port: ${RESERVATION_SERVICE_PORT:8084}
@@ -32,6 +37,9 @@ management:
   endpoint:
     health:
       show-details: always
+  health:
+    redis:
+      enabled: false
 
 voltgrid:
   env: ${VOLTGRID_ENV:}
@@ -43,3 +51,7 @@ voltgrid:
     port: ${REDIS_PORT:}
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:}
+
+reservation:
+  lock:
+    ttl-seconds: ${RESERVATION_LOCK_TTL_SECONDS:180}
