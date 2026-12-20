@@ -36,6 +36,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <lombok.version>1.18.42</lombok.version>
         <spring-boot.version>3.2.4</spring-boot.version>
+        <testcontainers.version>1.21.4</testcontainers.version>
     </properties>
 
     <dependencyManagement>
@@ -80,6 +81,10 @@
                     <version>3.2.5</version>
                     <configuration>
                         <argLine>-Dnet.bytebuddy.experimental=true</argLine>
+                        <systemPropertyVariables>
+                            <api.version>1.44</api.version>
+                            <user.timezone>UTC</user.timezone>
+                        </systemPropertyVariables>
                     </configuration>
                 </plugin>
                 <plugin>

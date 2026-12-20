@@ -14,11 +14,12 @@ spring:
       ddl-auto: none
     show-sql: false
   flyway:
-    user: ${DB_USER:}
-    password: ${DB_PASSWORD:}
     locations: classpath:db/migration
     schemas: reservation_schema
+    default-schema: reservation_schema
+    create-schemas: true
     baseline-on-migrate: true
+    init-sqls: CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 server:
   port: ${RESERVATION_SERVICE_PORT:8084}

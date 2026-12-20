@@ -3,6 +3,22 @@ spring:
     name: settlement-service
   config:
     import: optional:file:.env[.properties],optional:file:../.env[.properties],optional:file:../../.env[.properties]
+  datasource:
+    url: ${DB_URL:}
+    username: ${DB_USER:}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+  flyway:
+    locations: classpath:db/migration
+    schemas: settlement_schema
+    default-schema: settlement_schema
+    create-schemas: true
+    baseline-on-migrate: true
 
 server:
   port: ${SETTLEMENT_SERVICE_PORT:8089}

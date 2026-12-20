@@ -14,10 +14,10 @@ spring:
       ddl-auto: none
     show-sql: false
   flyway:
-    user: ${DB_USER:}
-    password: ${DB_PASSWORD:}
     locations: classpath:db/migration
     schemas: station_schema
+    default-schema: station_schema
+    create-schemas: true
     baseline-on-migrate: true
 
 server:

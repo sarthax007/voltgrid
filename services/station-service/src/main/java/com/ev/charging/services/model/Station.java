@@ -1,29 +1,38 @@
 package com.ev.charging.services.model;
 
-import com.ev.charging.shared.model.ErrorBody;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-import java.util.UUID;
+
 import java.time.Instant;
 
 @Entity
-@Table(name = "stations")
+@Table(name = "stations", schema = "station_schema")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class Station {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true, nullable = false)
+    @Column(name = "external_id", unique = true, nullable = false)
     private String externalId; // e.g., CPO-identifier + station-id
 
     @Column(nullable = false)
     private String name;
+
+    @Column(name = "address")
+    private String address;
 
     @Column(nullable = false)
     private String geohash; // 4-character geohash for search
@@ -35,17 +44,20 @@ public class Station {
     private double longitude;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(name = "connector_type", nullable = false)
     private ConnectorType connectorType;
 
-    @Column(nullable = false)
+    @Column(name = "power_kw", nullable = false)
     private int powerKw; // e.g., 50, 150, 350
 
-    @Column(nullable = false)
+    @Column(name = "price_per_kwh", nullable = false)
     private double pricePerKwh; // in local currency
 
     @Column(name = "operator_id", nullable = false)
     private String operatorId; // UUID of the operating company
+
+    @Column(name = "operator_pk")
+    private Long operatorPk;
 
     @Column(name = "is_active", nullable = false)
     private boolean isActive = true;
@@ -54,7 +66,7 @@ public class Station {
     private Instant createdAt = Instant.now();
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "connector_status")
+    @Column(name = "status", nullable = false)
     private ConnectorStatus status = ConnectorStatus.AVAILABLE;
 
     public enum ConnectorType {

@@ -1,27 +1,37 @@
 package com.ev.charging.services.model;
 
-import com.ev.charging.shared.model.ErrorBody;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-import java.util.UUID;
+
+import java.time.Instant;
 
 @Entity
-@Table(name = "users")
+@Table(name = "users", schema = "user_schema")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class User {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(unique = true, nullable = false)
     private String email;
 
-    @Column(nullable = false)
+    @Column(name = "phone")
+    private String phone;
+
+    @Column(name = "password_hash", nullable = false)
     private String passwordHash; // Never returned in responses
 
     @Enumerated(EnumType.STRING)
@@ -30,6 +40,9 @@ public class User {
 
     @Column(unique = true, nullable = false)
     private String username;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt = Instant.now();
 
     // Getter for role that excludes password
     public Role getRole() {
