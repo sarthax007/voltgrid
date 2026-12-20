@@ -22,7 +22,13 @@ jobs:
           cache: maven
 
       - name: Build, Checkstyle & Test
-        run: chmod +x mvnw && ./mvnw -B verify
+        run: |
+          chmod +x mvnw
+          if command -v mvn >/dev/null 2>&1; then
+            mvn -B verify
+          else
+            ./mvnw -B verify
+          fi
 
   frontend:
     name: Frontend Lint, Build & Test
