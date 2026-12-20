@@ -42,3 +42,11 @@ voltgrid:
     port: ${REDIS_PORT:}
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:}
+
+payment:
+  gateway:
+    provider: ${PAYMENT_GATEWAY_PROVIDER:mock}
+    mode: ${PAYMENT_GATEWAY_MODE:success}
+    slow-delay-ms: ${PAYMENT_GATEWAY_SLOW_DELAY_MS:1500}
+    timeout-ms: ${PAYMENT_GATEWAY_TIMEOUT_MS:800}
+    webhook-secret: ${PAYMENT_WEBHOOK_SECRET:voltgrid-dev-webhook-secret-change-me}

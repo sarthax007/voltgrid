@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -40,18 +41,40 @@ public class Payment {
     @Column(nullable = false)
     private double amount;
 
+    @Column(name = "authorized_amount")
+    private Double authorizedAmount;
+
+    @Column(name = "captured_amount", nullable = false)
+    private double capturedAmount = 0.0;
+
+    @Column(name = "refunded_amount", nullable = false)
+    private double refundedAmount = 0.0;
+
+    @Column(nullable = false, length = 10)
+    private String currency = "INR";
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private PaymentStatus status;
 
-    @Column(name = "transaction_id")
-    private String transactionId; // From gateway, null if not yet processed
+    @Column(name = "transaction_id", length = 64)
+    private String transactionId;
 
     @Column(name = "gateway_ref")
     private String gatewayRef;
 
     @Column(name = "gateway_mode", nullable = false)
-    private String gatewayMode; // success, failure, slow
+    private String gatewayMode;
+
+    @Column(name = "failure_reason")
+    private String failureReason;
+
+    @Column(name = "request_hash", length = 64)
+    private String requestHash;
+
+    @Version
+    @Column(nullable = false)
+    private Long version = 0L;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
@@ -59,7 +82,6 @@ public class Payment {
     @Column(name = "updated_at")
     private Instant updatedAt;
 
-    // Factory method
     public static Payment of(String idempotencyKey, double amount, String gatewayMode) {
         Payment payment = new Payment();
         payment.setIdempotencyKey(idempotencyKey);
@@ -71,6 +93,8 @@ public class Payment {
 
     public enum PaymentStatus {
         PENDING,
+        AUTHORIZED,
+        CAPTURED,
         COMPLETED,
         FAILED,
         REFUNDED
