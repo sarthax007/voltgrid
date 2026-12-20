@@ -29,6 +29,9 @@ public class Operator {
     @Column(name = "operator_code", nullable = false, unique = true)
     private String operatorCode;
 
+    @Column(name = "owner_user_id")
+    private Long ownerUserId;
+
     @Column(nullable = false)
     private String name;
 

@@ -12,5 +12,7 @@ public interface ChargerRepository extends JpaRepository<Charger, Long> {
 
     List<Charger> findByStationId(Long stationId);
 
+    List<Charger> findByStationIdIn(List<Long> stationIds);
+
     Optional<Charger> findByExternalRef(String externalRef);
 }

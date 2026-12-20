@@ -70,6 +70,7 @@ public class Station {
     private ConnectorStatus status = ConnectorStatus.AVAILABLE;
 
     public enum ConnectorType {
+        CCS2,
         CCS,
         CHADEMO,
         TYPE_2,
