@@ -55,3 +55,23 @@ voltgrid:
 reservation:
   lock:
     ttl-seconds: ${RESERVATION_LOCK_TTL_SECONDS:180}
+  orchestration:
+    enabled: ${RESERVATION_ORCHESTRATION_ENABLED:true}
+  booking:
+    hold-ttl-seconds: ${RESERVATION_HOLD_TTL_SECONDS:180}
+    default-deposit-amount: ${RESERVATION_DEFAULT_DEPOSIT:100.00}
+  scheduler:
+    enabled: ${RESERVATION_SCHEDULER_ENABLED:true}
+    expiry-poll-ms: ${RESERVATION_EXPIRY_POLL_MS:30000}
+    no-show-poll-ms: ${RESERVATION_NO_SHOW_POLL_MS:30000}
+    no-show-grace-minutes: ${RESERVATION_NO_SHOW_GRACE_MINUTES:15}
+    lock-at-least: ${RESERVATION_SCHEDULER_LOCK_AT_LEAST:PT5S}
+  cancellation:
+    cutoff-minutes: ${RESERVATION_CANCEL_CUTOFF_MINUTES:60}
+    after-cutoff-refund-ratio: ${RESERVATION_AFTER_CUTOFF_REFUND_RATIO:0.50}
+  clients:
+    station-base-url: ${STATION_SERVICE_URL:http://localhost:8082}
+    availability-base-url: ${AVAILABILITY_SERVICE_URL:http://localhost:8083}
+    payment-base-url: ${PAYMENT_SERVICE_URL:http://localhost:8086}
+    connect-timeout-ms: ${RESERVATION_CLIENT_CONNECT_TIMEOUT_MS:1000}
+    read-timeout-ms: ${RESERVATION_CLIENT_READ_TIMEOUT_MS:2500}

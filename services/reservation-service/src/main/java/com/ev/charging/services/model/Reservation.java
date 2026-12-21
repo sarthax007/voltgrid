@@ -53,6 +53,27 @@ public class Reservation {
     @Column(name = "quoted_price_per_kwh", precision = 10, scale = 4)
     private BigDecimal quotedPricePerKwh;
 
+    @Column(name = "station_id")
+    private Long stationId;
+
+    @Column(name = "payment_id")
+    private Long paymentId;
+
+    @Column(name = "payment_status", length = 30)
+    private String paymentStatus;
+
+    @Column(name = "refunded_amount", nullable = false, precision = 10, scale = 2)
+    private BigDecimal refundedAmount = BigDecimal.ZERO;
+
+    @Column(name = "cancellation_reason", length = 500)
+    private String cancellationReason;
+
+    @Column(name = "cancelled_at")
+    private Instant cancelledAt;
+
+    @Column(name = "expires_at")
+    private Instant expiresAt;
+
     @Version
     @Column(nullable = false)
     private Long version;

@@ -19,5 +19,18 @@ public record CreateReservationRequest(
         @DecimalMin(value = "0.00", message = "depositAmount must be >= 0")
         BigDecimal depositAmount,
         @DecimalMin(value = "0.0000", message = "quotedPricePerKwh must be >= 0")
-        BigDecimal quotedPricePerKwh) {
+        BigDecimal quotedPricePerKwh,
+        Long stationId,
+        String currency,
+        String paymentMethodToken) {
+
+    public CreateReservationRequest(
+            Long chargerId,
+            String userId,
+            LocalDateTime startTime,
+            LocalDateTime endTime,
+            BigDecimal depositAmount,
+            BigDecimal quotedPricePerKwh) {
+        this(chargerId, userId, startTime, endTime, depositAmount, quotedPricePerKwh, null, null, null);
+    }
 }

@@ -48,8 +48,9 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ReservationCoreService {
 
-    private static final String OP_CREATE = "CREATE";
-    private static final String OP_TRANSITION = "TRANSITION";
+    public static final String OP_CREATE = "CREATE";
+    public static final String OP_TRANSITION = "TRANSITION";
+    public static final String OP_CANCEL = "CANCEL";
 
     private final ReservationRepository reservationRepository;
     private final ReservationTransitionRepository transitionRepository;
@@ -109,8 +110,10 @@ public class ReservationCoreService {
                             request.userId().trim(),
                             request.startTime(),
                             request.endTime());
+                    reservation.setStationId(request.stationId());
                     reservation.setDepositAmount(deposit);
                     reservation.setQuotedPricePerKwh(request.quotedPricePerKwh());
+                    reservation.setExpiresAt(Instant.now().plusSeconds(180));
                     reservation.setUpdatedAt(Instant.now());
                     Reservation saved = reservationRepository.saveAndFlush(reservation);
 
@@ -252,7 +255,7 @@ public class ReservationCoreService {
         return ReservationResponse.from(updated, history);
     }
 
-    private ReservationTransition recordTransition(
+    public ReservationTransition recordTransition(
             Long reservationId,
             ReservationStatus from,
             ReservationStatus to,
@@ -268,7 +271,7 @@ public class ReservationCoreService {
         return transitionRepository.save(transition);
     }
 
-    private void writeOutboxEvent(
+    public void writeOutboxEvent(
             String topic,
             Reservation reservation,
             String reason,
@@ -279,12 +282,17 @@ public class ReservationCoreService {
 
         Map<String, Object> payloadMap = new LinkedHashMap<>();
         payloadMap.put("reservationId", reservation.getId());
+        payloadMap.put("stationId", reservation.getStationId());
         payloadMap.put("chargerId", reservation.getChargerId());
         payloadMap.put("userId", reservation.getUserId());
         payloadMap.put("status", reservation.getStatus().name());
         payloadMap.put("startTime", reservation.getStartTime().toString());
         payloadMap.put("endTime", reservation.getEndTime().toString());
         payloadMap.put("depositAmount", reservation.getDepositAmount());
+        payloadMap.put("refundedAmount", reservation.getRefundedAmount());
+        if (reservation.getPaymentId() != null) {
+            payloadMap.put("paymentId", reservation.getPaymentId());
+        }
         payloadMap.put("reason", reason);
 
         EventEnvelope envelope = new EventEnvelope(trace, "1.0", "reservation-service", Instant.now(), payloadMap);
@@ -297,7 +305,7 @@ public class ReservationCoreService {
         outboxEventRepository.save(outbox);
     }
 
-    private void saveIdempotencyRecord(
+    public void saveIdempotencyRecord(
             String key,
             String operation,
             String requestHash,
@@ -314,7 +322,7 @@ public class ReservationCoreService {
         idempotencyRepository.save(record);
     }
 
-    private ReservationOperationResult replayOrConflict(
+    public ReservationOperationResult replayOrConflict(
             ReservationIdempotencyRecord record,
             String operation,
             String requestHash) {
@@ -328,19 +336,26 @@ public class ReservationCoreService {
                 deserializeResponse(record.getResponseBody()));
     }
 
-    private Reservation findReservationOrThrow(Long reservationId) {
+    public Reservation findReservationOrThrow(Long reservationId) {
         return reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found"));
     }
 
-    private String requireIdempotencyKey(String key) {
+    public List<ReservationTransitionDto> loadTransitions(Long reservationId) {
+        return transitionRepository
+                .findByReservationIdOrderByTransitionedAtAscIdAsc(reservationId).stream()
+                .map(ReservationTransitionDto::from)
+                .toList();
+    }
+
+    public String requireIdempotencyKey(String key) {
         if (key == null || key.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Idempotency-Key header is required");
         }
         return key.trim();
     }
 
-    private String serialize(Object obj) {
+    public String serialize(Object obj) {
         try {
             return objectMapper.writeValueAsString(obj);
         } catch (JsonProcessingException ex) {
@@ -348,7 +363,7 @@ public class ReservationCoreService {
         }
     }
 
-    private ReservationResponse deserializeResponse(String json) {
+    public ReservationResponse deserializeResponse(String json) {
         try {
             return objectMapper.readValue(json, ReservationResponse.class);
         } catch (JsonProcessingException ex) {
@@ -356,7 +371,7 @@ public class ReservationCoreService {
         }
     }
 
-    private static String sha256Hex(String input) {
+    public static String sha256Hex(String input) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(input.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(digest);

@@ -1,14 +1,18 @@
 package com.ev.charging.services.reservation.controller;
 
 import com.ev.charging.services.model.Reservation.ReservationStatus;
+import com.ev.charging.services.reservation.config.ReservationProperties;
+import com.ev.charging.services.reservation.dto.CancelReservationRequest;
 import com.ev.charging.services.reservation.dto.CreateReservationRequest;
 import com.ev.charging.services.reservation.dto.ReservationResponse;
 import com.ev.charging.services.reservation.dto.TransitionReservationRequest;
+import com.ev.charging.services.reservation.service.ReservationBookingService;
 import com.ev.charging.services.reservation.service.ReservationCoreService;
 import com.ev.charging.services.reservation.service.ReservationCoreService.ReservationOperationResult;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,14 +30,18 @@ import java.util.List;
 public class ReservationController {
 
     private final ReservationCoreService reservationCoreService;
+    private final ReservationBookingService reservationBookingService;
+    private final ReservationProperties reservationProperties;
 
     @PostMapping
     public ResponseEntity<ReservationResponse> create(
             @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             @RequestHeader(value = "X-Trace-Id", required = false) String traceId,
+            @RequestParam(defaultValue = "true") boolean autoAuthorize,
             @Valid @RequestBody CreateReservationRequest request) {
-        ReservationOperationResult result = reservationCoreService.createReservation(
-                idempotencyKey, request, traceId);
+        ReservationOperationResult result = (autoAuthorize && reservationProperties.getOrchestration().isEnabled())
+                ? reservationBookingService.bookReservation(idempotencyKey, request, traceId)
+                : reservationCoreService.createReservation(idempotencyKey, request, traceId);
         return ResponseEntity.status(result.status()).body(result.body());
     }
 
@@ -65,16 +73,28 @@ public class ReservationController {
     }
 
     @PostMapping("/{reservationId}/cancel")
-    public ReservationResponse cancel(
+    public ReservationResponse cancelPost(
+            @PathVariable Long reservationId,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
+            @RequestHeader(value = "X-Trace-Id", required = false) String traceId,
+            @RequestParam(defaultValue = "Cancelled by caller") String reason,
+            @RequestBody(required = false) CancelReservationRequest body) {
+        String resolvedReason = (body != null && body.reason() != null && !body.reason().isBlank())
+                ? body.reason()
+                : reason;
+        String resolvedActor = (body != null && body.actor() != null) ? body.actor() : "driver";
+        return reservationBookingService.cancelReservation(
+                reservationId, idempotencyKey, resolvedReason, resolvedActor, traceId);
+    }
+
+    @DeleteMapping("/{reservationId}")
+    public ReservationResponse cancelDelete(
             @PathVariable Long reservationId,
             @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             @RequestHeader(value = "X-Trace-Id", required = false) String traceId,
             @RequestParam(defaultValue = "Cancelled by caller") String reason) {
-        return reservationCoreService.transition(
-                reservationId,
-                idempotencyKey,
-                new TransitionReservationRequest(ReservationStatus.CANCELLED, reason, "driver"),
-                traceId);
+        return reservationBookingService.cancelReservation(
+                reservationId, idempotencyKey, reason, "driver", traceId);
     }
 
     @PostMapping("/{reservationId}/expire")

@@ -56,7 +56,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         "voltgrid.env=test",
         "voltgrid.security.jwt-secret=voltgrid-test-jwt-secret-key-at-least-32-chars",
         "voltgrid.security.internal-token-secret=voltgrid-test-internal-secret-at-least-32",
-        "voltgrid.kafka.bootstrap-servers=localhost:9092"
+        "voltgrid.kafka.bootstrap-servers=localhost:9092",
+        "reservation.orchestration.enabled=false"
 })
 class ReservationCoreIntegrationTest {
 
