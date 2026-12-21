@@ -242,6 +242,34 @@ public class TwoTierCacheService {
         }
     }
 
+    /**
+     * Clears in-process L1 Caffeine entries when a {@code station.updated} Kafka event arrives
+     * from another instance.
+     */
+    public void evictLocalL1FromEvent(Long stationId, Long operatorId) {
+        if (stationId != null) {
+            invalidateL1Key(CACHE_STATIONS, "id:" + stationId);
+            invalidateL1Key(CACHE_TARIFFS, "st:" + stationId);
+        } else {
+            evictAllL1(CACHE_STATIONS);
+        }
+        if (operatorId != null) {
+            invalidateL1Key(CACHE_OPERATORS, "id:" + operatorId);
+            invalidateL1Key(CACHE_OPERATORS, "all");
+            invalidateL1Key(CACHE_TARIFFS, "op:" + operatorId);
+            if (stationId == null) {
+                evictAllL1(CACHE_STATIONS);
+            }
+        }
+    }
+
+    private void invalidateL1Key(String cacheName, String key) {
+        Cache<String, CacheEntry<?>> l1 = l1Caches.get(cacheName);
+        if (l1 != null) {
+            l1.invalidate(key);
+        }
+    }
+
     public void evictAllSearchResults() {
         deleteRedisByPattern(SEARCH_KEY_PREFIX + "*");
     }

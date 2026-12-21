@@ -25,6 +25,9 @@ public class OutboxEvent {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "aggregate_id", length = 100)
+    private String aggregateId;
+
     @Column(name = "trace_id", nullable = false, unique = true)
     private String traceId;
 

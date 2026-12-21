@@ -296,6 +296,7 @@ public class ReservationCoreService {
         payloadMap.put("reason", reason);
 
         EventEnvelope envelope = new EventEnvelope(trace, "1.0", "reservation-service", Instant.now(), payloadMap);
+        envelope.setEventType(topic);
         ReservationOutboxEvent outbox = new ReservationOutboxEvent();
         outbox.setAggregateId(reservation.getId().toString());
         outbox.setTraceId(UUID.randomUUID().toString());

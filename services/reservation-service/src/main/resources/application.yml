@@ -25,6 +25,27 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       timeout: 500ms
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    admin:
+      auto-create: ${KAFKA_ADMIN_AUTO_CREATE:false}
+      fail-fast: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 0
+      properties:
+        delivery.timeout.ms: 1500
+        request.timeout.ms: 1000
+        max.block.ms: 1000
+    consumer:
+      group-id: reservation-service
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+    listener:
+      auto-startup: ${KAFKA_LISTENER_ENABLED:false}
 
 server:
   port: ${RESERVATION_SERVICE_PORT:8084}
@@ -51,6 +72,14 @@ voltgrid:
     port: ${REDIS_PORT:}
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:}
+    outbox:
+      enabled: ${KAFKA_OUTBOX_ENABLED:false}
+      poll-ms: ${KAFKA_OUTBOX_POLL_MS:500}
+      batch-size: 50
+      send-timeout-ms: 1500
+      base-backoff-ms: 200
+      max-backoff-ms: 10000
+      max-retries: 20
 
 reservation:
   lock:

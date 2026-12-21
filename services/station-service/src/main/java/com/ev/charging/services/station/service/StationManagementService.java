@@ -3,9 +3,11 @@ package com.ev.charging.services.station.service;
 import com.ev.charging.services.model.Charger;
 import com.ev.charging.services.model.Operator;
 import com.ev.charging.services.model.Station;
+import com.ev.charging.services.model.StationOutboxEvent;
 import com.ev.charging.services.model.Tariff;
 import com.ev.charging.services.repository.ChargerRepository;
 import com.ev.charging.services.repository.OperatorRepository;
+import com.ev.charging.services.repository.StationOutboxEventRepository;
 import com.ev.charging.services.repository.StationRepository;
 import com.ev.charging.services.repository.TariffRepository;
 import com.ev.charging.services.station.cache.TwoTierCacheService;
@@ -20,6 +22,11 @@ import com.ev.charging.services.station.dto.TariffDto;
 import com.ev.charging.services.station.dto.TariffRequest;
 import com.ev.charging.services.station.geo.GeohashUtil;
 import com.ev.charging.services.station.security.StationUserPrincipal;
+import com.ev.charging.shared.kafka.KafkaTopics;
+import com.ev.charging.shared.kafka.events.StationUpdatedEvent;
+import com.ev.charging.shared.model.EventEnvelope;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -32,6 +39,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -43,6 +51,8 @@ public class StationManagementService {
     private final StationRepository stationRepository;
     private final ChargerRepository chargerRepository;
     private final TariffRepository tariffRepository;
+    private final StationOutboxEventRepository outboxEventRepository;
+    private final ObjectMapper objectMapper;
     private final TwoTierCacheService cacheService;
 
     @Transactional
@@ -60,6 +70,7 @@ public class StationManagementService {
         operator.setStatus(request.status() != null
                 ? request.status() : Operator.OperatorStatus.ACTIVE);
         Operator saved = operatorRepository.save(operator);
+        writeStationUpdatedOutbox(null, saved.getId(), "OPERATOR_CREATED");
         cacheService.evictOperator(saved.getId(), saved.getOperatorCode());
         return OperatorDto.from(saved);
     }
@@ -122,6 +133,7 @@ public class StationManagementService {
         Station station = new Station();
         applyStationFields(station, request, operator);
         Station saved = stationRepository.save(station);
+        writeStationUpdatedOutbox(saved.getId(), operator.getId(), "STATION_CREATED");
         cacheService.evictStation(saved.getId());
         return buildStationDetail(saved, operator);
     }
@@ -141,6 +153,7 @@ public class StationManagementService {
         }
         applyStationFields(station, request, targetOperator);
         Station saved = stationRepository.save(station);
+        writeStationUpdatedOutbox(saved.getId(), targetOperator.getId(), "STATION_UPDATED");
         cacheService.evictStation(saved.getId());
         return buildStationDetail(saved, targetOperator);
     }
@@ -151,6 +164,7 @@ public class StationManagementService {
         Operator operator = resolveStationOperator(station);
         verifyOperatorOwnership(operator, principal);
         stationRepository.delete(station);
+        writeStationUpdatedOutbox(stationId, operator.getId(), "STATION_DELETED");
         cacheService.evictStation(stationId);
     }
 
@@ -202,6 +216,7 @@ public class StationManagementService {
         charger.setPowerKw(request.powerKw());
         charger.setStatus(request.status() != null ? request.status() : Charger.ChargerStatus.AVAILABLE);
         Charger saved = chargerRepository.save(charger);
+        writeStationUpdatedOutbox(stationId, station.getOperatorPk(), "CHARGER_ADDED");
         cacheService.evictStation(stationId);
         return ChargerDto.from(saved);
     }
@@ -227,6 +242,7 @@ public class StationManagementService {
             charger.setStatus(request.status());
         }
         Charger saved = chargerRepository.save(charger);
+        writeStationUpdatedOutbox(stationId, station.getOperatorPk(), "CHARGER_UPDATED");
         cacheService.evictStation(stationId);
         return ChargerDto.from(saved);
     }
@@ -237,6 +253,7 @@ public class StationManagementService {
         verifyOperatorOwnership(resolveStationOperator(station), principal);
         Charger charger = findChargerOnStationOrThrow(stationId, chargerId);
         chargerRepository.delete(charger);
+        writeStationUpdatedOutbox(stationId, station.getOperatorPk(), "CHARGER_DELETED");
         cacheService.evictStation(stationId);
     }
 
@@ -254,6 +271,7 @@ public class StationManagementService {
         tariff.setValidFrom(request.validFrom());
         tariff.setValidTo(request.validTo());
         Tariff saved = tariffRepository.save(tariff);
+        writeStationUpdatedOutbox(saved.getStationId(), saved.getOperatorId(), "TARIFF_CREATED");
         cacheService.evictTariffScope(saved.getOperatorId(), saved.getStationId());
         return TariffDto.from(saved);
     }
@@ -278,6 +296,7 @@ public class StationManagementService {
         tariff.setValidFrom(request.validFrom());
         tariff.setValidTo(request.validTo());
         Tariff saved = tariffRepository.save(tariff);
+        writeStationUpdatedOutbox(saved.getStationId(), saved.getOperatorId(), "TARIFF_UPDATED");
         cacheService.evictTariffScope(previousOperatorId, previousStationId);
         cacheService.evictTariffScope(saved.getOperatorId(), saved.getStationId());
         return TariffDto.from(saved);
@@ -291,7 +310,28 @@ public class StationManagementService {
         Long operatorId = tariff.getOperatorId();
         Long stationId = tariff.getStationId();
         tariffRepository.delete(tariff);
+        writeStationUpdatedOutbox(stationId, operatorId, "TARIFF_DELETED");
         cacheService.evictTariffScope(operatorId, stationId);
+    }
+
+    private void writeStationUpdatedOutbox(Long stationId, Long operatorId, String action) {
+        String traceId = UUID.randomUUID().toString();
+        String aggId = stationId != null
+                ? stationId.toString()
+                : (operatorId != null ? "op-" + operatorId : traceId);
+        StationUpdatedEvent event = new StationUpdatedEvent(stationId, operatorId, action, Instant.now());
+        EventEnvelope envelope = EventEnvelope.of(KafkaTopics.STATION_UPDATED, traceId, "station-service", event);
+        try {
+            StationOutboxEvent outbox = new StationOutboxEvent();
+            outbox.setAggregateId(aggId);
+            outbox.setTraceId(traceId);
+            outbox.setTopic(KafkaTopics.STATION_UPDATED);
+            outbox.setPayload(objectMapper.writeValueAsString(envelope));
+            outbox.setStatus("PENDING");
+            outboxEventRepository.save(outbox);
+        } catch (JsonProcessingException ex) {
+            throw new IllegalStateException("Failed to serialize station outbox event", ex);
+        }
     }
 
     public List<ConnectorSummaryDto> summarizeConnectors(Station station, List<Charger> chargers) {

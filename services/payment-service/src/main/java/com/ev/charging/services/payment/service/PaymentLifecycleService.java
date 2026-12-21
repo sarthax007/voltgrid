@@ -397,8 +397,11 @@ public class PaymentLifecycleService {
         }
 
         EventEnvelope envelope = new EventEnvelope(trace, "1.0", "payment-service", Instant.now(), body);
+        envelope.setEventType(eventType);
         OutboxEvent outbox = new OutboxEvent();
-        outbox.setTraceId(UUID.randomUUID().toString());
+        String txUuid = UUID.randomUUID().toString();
+        outbox.setAggregateId(payment.getId() != null ? payment.getId().toString() : txUuid);
+        outbox.setTraceId(txUuid);
         outbox.setType(eventType);
         outbox.setPayload(serialize(envelope));
         outbox.setStatus("PENDING");
