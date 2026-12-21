@@ -46,4 +46,13 @@ public class MeterReading {
 
     @Column(name = "seq_no")
     private Long seqNo;
+
+    @Column(name = "voltage_v", nullable = false, precision = 10, scale = 2)
+    private BigDecimal voltageV = BigDecimal.ZERO;
+
+    @Column(name = "current_a", nullable = false, precision = 10, scale = 2)
+    private BigDecimal currentA = BigDecimal.ZERO;
+
+    @Column(name = "soc_percent", nullable = false)
+    private Integer socPercent = 0;
 }
