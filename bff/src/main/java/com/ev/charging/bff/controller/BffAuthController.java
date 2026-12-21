@@ -7,6 +7,7 @@ import com.ev.charging.bff.dto.DownstreamViews.AuthTokenView;
 import com.ev.charging.bff.dto.DownstreamViews.UserProfileView;
 import com.ev.charging.bff.security.BffRequestContext;
 import com.ev.charging.bff.security.BffRequestContextResolver;
+import com.ev.charging.bff.sse.SseSubscriptionHub;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +32,7 @@ public class BffAuthController {
     private final BffDownstreamGateway gateway;
     private final BffRequestContextResolver contextResolver;
     private final BffProperties properties;
+    private final SseSubscriptionHub sseSubscriptionHub;
 
     @PostMapping("/register")
     public ResponseEntity<BffAuthSessionResponse> register(
@@ -75,7 +77,15 @@ public class BffAuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(HttpServletResponse response) {
+    public ResponseEntity<Void> logout(HttpServletRequest request, HttpServletResponse response) {
+        try {
+            BffRequestContext ctx = contextResolver.resolveOptional(request);
+            if (ctx.principal() != null) {
+                sseSubscriptionHub.closeForUser(ctx.principal().userId());
+            }
+        } catch (RuntimeException ignored) {
+            // Expired/invalid token still clears cookies cleanly
+        }
         clearCookie(response, properties.getAuth().getAccessCookieName());
         clearCookie(response, properties.getAuth().getRefreshCookieName());
         return ResponseEntity.noContent().build();

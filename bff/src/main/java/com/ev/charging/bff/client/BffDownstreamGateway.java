@@ -61,6 +61,8 @@ public interface BffDownstreamGateway {
 
     ReservationView createReservation(Map<String, Object> body, BffRequestContext ctx);
 
+    ReservationView cancelReservation(Long reservationId, Map<String, Object> body, BffRequestContext ctx);
+
     List<SessionView> listSessionsByUser(String userId, BffRequestContext ctx);
 
     List<SessionView> listRecentSessions(BffRequestContext ctx);
@@ -73,7 +75,15 @@ public interface BffDownstreamGateway {
 
     List<InvoiceView> listInvoicesByUser(String userId, BffRequestContext ctx);
 
+    InvoiceView getInvoiceBySession(Long sessionId, BffRequestContext ctx);
+
+    byte[] downloadInvoicePdf(Long sessionId, BffRequestContext ctx);
+
+    List<NotificationView> listNotifications(String userId, BffRequestContext ctx);
+
     List<NotificationView> listUnreadNotifications(String userId, BffRequestContext ctx);
+
+    NotificationView markNotificationRead(Long id, BffRequestContext ctx);
 
     List<OperatorHealthView> getOperatorHealth(BffRequestContext ctx);
 

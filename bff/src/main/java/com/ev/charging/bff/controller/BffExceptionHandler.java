@@ -6,6 +6,7 @@ import com.ev.charging.shared.model.ErrorBody;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -29,6 +30,7 @@ public class BffExceptionHandler {
                 ? HttpStatus.resolve(ex.getStatusCode().value()).name()
                 : "BFF_ERROR";
         return ResponseEntity.status(ex.getStatusCode())
+                .contentType(MediaType.APPLICATION_JSON)
                 .body(new ErrorBody(code, msg, traceId));
     }
 
@@ -37,7 +39,19 @@ public class BffExceptionHandler {
             DownstreamServiceException ex,
             HttpServletRequest request) {
         String traceId = traceId(request);
+        // Never leak internal service names or host details externally on 5xx errors
+        if (ex.getStatus().is5xxServerError()) {
+            log.warn("Upstream failure masked for traceId={} service={} status={}",
+                    traceId, ex.getService(), ex.getStatus().value());
+            return ResponseEntity.status(ex.getStatus())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(new ErrorBody(
+                            "SERVICE_UNAVAILABLE",
+                            "Service temporarily unavailable; please retry shortly",
+                            traceId));
+        }
         return ResponseEntity.status(ex.getStatus())
+                .contentType(MediaType.APPLICATION_JSON)
                 .body(new ErrorBody(ex.getCode(), ex.getMessage(), traceId));
     }
 
@@ -51,6 +65,7 @@ public class BffExceptionHandler {
                 .findFirst()
                 .orElse("Request validation failed");
         return ResponseEntity.badRequest()
+                .contentType(MediaType.APPLICATION_JSON)
                 .body(new ErrorBody("VALIDATION_ERROR", msg, traceId));
     }
 
@@ -59,6 +74,7 @@ public class BffExceptionHandler {
             MissingServletRequestParameterException ex,
             HttpServletRequest request) {
         return ResponseEntity.badRequest()
+                .contentType(MediaType.APPLICATION_JSON)
                 .body(new ErrorBody("MISSING_PARAMETER", ex.getMessage(), traceId(request)));
     }
 
@@ -69,6 +85,7 @@ public class BffExceptionHandler {
         String traceId = traceId(request);
         log.error("Unhandled BFF error traceId={}: {}", traceId, ex.getMessage(), ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .contentType(MediaType.APPLICATION_JSON)
                 .body(new ErrorBody("INTERNAL_ERROR", "Unexpected gateway error", traceId));
     }
 

@@ -1,5 +1,6 @@
 package com.ev.charging.bff.config;
 
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -16,6 +17,8 @@ public class BffProperties {
 
     private Cors cors = new Cors();
     private Auth auth = new Auth();
+    private Sse sse = new Sse();
+    private RateLimit rateLimit = new RateLimit();
     private Clients clients = new Clients();
 
     @Data
@@ -42,6 +45,47 @@ public class BffProperties {
 
         @Min(60)
         private long refreshCookieMaxAgeSeconds = 604800L;
+    }
+
+    @Data
+    public static class Sse {
+        private boolean enabled = true;
+
+        @Min(0)
+        private long heartbeatInitialDelayMs = 500L;
+
+        @Min(500)
+        private long heartbeatIntervalMs = 15000L;
+
+        @Min(1000)
+        private long emitterTimeoutMs = 300000L;
+    }
+
+    @Data
+    public static class RateLimit {
+        private boolean enabled = true;
+        private boolean failOpen = true;
+        private RoutePolicy authRoute = new RoutePolicy(15, 3.0);
+        private RoutePolicy mutationRoute = new RoutePolicy(30, 5.0);
+        private RoutePolicy readRoute = new RoutePolicy(120, 20.0);
+        private RoutePolicy streamRoute = new RoutePolicy(60, 10.0);
+    }
+
+    @Data
+    public static class RoutePolicy {
+        @Min(1)
+        private long capacity;
+
+        @DecimalMin("0.01")
+        private double refillTokensPerSecond;
+
+        public RoutePolicy() {
+        }
+
+        public RoutePolicy(long capacity, double refillTokensPerSecond) {
+            this.capacity = capacity;
+            this.refillTokensPerSecond = refillTokensPerSecond;
+        }
     }
 
     @Data

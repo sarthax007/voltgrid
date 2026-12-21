@@ -2,6 +2,7 @@ package com.ev.charging.bff;
 
 import com.ev.charging.bff.dto.BffViews.BffAuthSessionResponse;
 import com.ev.charging.bff.dto.BffViews.DriverDashboardResponse;
+import com.ev.charging.bff.dto.BffViews.DriverHistoryResponse;
 import com.ev.charging.bff.dto.BffViews.ExploreStationsResponse;
 import com.ev.charging.bff.dto.BffViews.OperatorDashboardResponse;
 import com.ev.charging.bff.dto.BffViews.StationDetailsResponse;
@@ -227,13 +228,14 @@ class BffAggregationAndSecurityIntegrationTest {
         assertThat(details.chargers().get(0).liveAvailabilityStatus()).isEqualTo("CHARGING");
         assertThat(details.tariffBreakdown().quotedPricePerKwh()).isEqualByComparingTo("19.50");
 
-        // Critical station-service outage returns clean 503 ErrorBody instead of raw 500
+        // Critical station-service outage returns sanitized 503 ErrorBody (no internal service names leaked)
         FAIL_STATION_SEARCH.set(true);
         ResponseEntity<ErrorBody> stationDown = restTemplate.getForEntity(
                 "/api/v1/bff/stations/explore?lat=12.97&lng=77.59", ErrorBody.class);
         assertThat(stationDown.getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
         assertThat(stationDown.getBody()).isNotNull();
         assertThat(stationDown.getBody().getTraceId()).isNotBlank();
+        assertThat(stationDown.getBody().getMessage()).doesNotContain("station-service").doesNotContain("127.0.0.1");
     }
 
     @Test
@@ -317,6 +319,49 @@ class BffAggregationAndSecurityIntegrationTest {
                 String.class);
         assertThat(stopResp.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(CAPTURED_HEADERS.get("stop:Idempotency-Key")).isEqualTo("bff-book-123");
+
+        // Cancel booking, driver history, invoice PDF ownership check, and notification proxies
+        ResponseEntity<String> cancelResp = restTemplate.exchange(
+                "/api/v1/bff/bookings/301/cancel",
+                HttpMethod.POST,
+                new HttpEntity<>(Map.of("reason", "Schedule change"), driverHeaders),
+                String.class);
+        assertThat(cancelResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(cancelResp.getBody()).contains("CANCELLED");
+
+        ResponseEntity<DriverHistoryResponse> historyResp = restTemplate.exchange(
+                "/api/v1/bff/driver/history",
+                HttpMethod.GET,
+                new HttpEntity<>(driverHeaders),
+                DriverHistoryResponse.class);
+        assertThat(historyResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(historyResp.getBody()).isNotNull();
+        assertThat(historyResp.getBody().sessions()).hasSize(1);
+        assertThat(historyResp.getBody().invoices()).hasSize(1);
+
+        ResponseEntity<byte[]> pdfResp = restTemplate.exchange(
+                "/api/v1/bff/invoices/899/pdf",
+                HttpMethod.GET,
+                new HttpEntity<>(driverHeaders),
+                byte[].class);
+        assertThat(pdfResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(new String(pdfResp.getBody(), StandardCharsets.UTF_8)).startsWith("%PDF-1.4");
+
+        // Different driver cannot download someone else's invoice PDF
+        ResponseEntity<ErrorBody> foreignPdf = restTemplate.exchange(
+                "/api/v1/bff/invoices/999/pdf",
+                HttpMethod.GET,
+                new HttpEntity<>(driverHeaders),
+                ErrorBody.class);
+        assertThat(foreignPdf.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+
+        ResponseEntity<String> readNotif = restTemplate.exchange(
+                "/api/v1/bff/notifications/1/read",
+                HttpMethod.POST,
+                new HttpEntity<>(driverHeaders),
+                String.class);
+        assertThat(readNotif.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(readNotif.getBody()).contains("Reservation Confirmed");
 
         // Operator dashboard aggregates stations, circuit health, sessions, and settlements
         String opJwt = mintToken("7", "OPERATOR");
@@ -479,6 +524,35 @@ class BffAggregationAndSecurityIntegrationTest {
         if ("/billing/invoices".equals(path)) {
             writeJson(ex, 200, "[{\"invoiceId\":801,\"invoiceNumber\":\"INV-801\",\"sessionId\":899,"
                     + "\"userId\":\"42\",\"totalAmount\":350.00,\"currency\":\"INR\"}]");
+            return;
+        }
+        if ("/billing/invoices/899".equals(path)) {
+            writeJson(ex, 200, "{\"invoiceId\":801,\"invoiceNumber\":\"INV-801\",\"sessionId\":899,"
+                    + "\"userId\":\"42\",\"totalAmount\":350.00,\"currency\":\"INR\"}");
+            return;
+        }
+        if ("/billing/invoices/999".equals(path)) {
+            writeJson(ex, 200, "{\"invoiceId\":802,\"invoiceNumber\":\"INV-802\",\"sessionId\":999,"
+                    + "\"userId\":\"777\",\"totalAmount\":150.00,\"currency\":\"INR\"}");
+            return;
+        }
+        if ("/billing/invoices/899/pdf".equals(path)) {
+            byte[] pdf = "%PDF-1.4\n%VoltGrid".getBytes(StandardCharsets.UTF_8);
+            ex.getResponseHeaders().set("Content-Type", "application/pdf");
+            ex.sendResponseHeaders(200, pdf.length);
+            try (OutputStream os = ex.getResponseBody()) {
+                os.write(pdf);
+            }
+            return;
+        }
+        if ("/reservations/301/cancel".equals(path)) {
+            writeJson(ex, 200, "{\"reservationId\":301,\"chargerId\":101,\"userId\":\"42\","
+                    + "\"status\":\"CANCELLED\"}");
+            return;
+        }
+        if ("/notifications/1/read".equals(path)) {
+            writeJson(ex, 200, "{\"id\":1,\"userId\":\"42\",\"channel\":\"IN_APP\","
+                    + "\"subject\":\"Reservation Confirmed\",\"status\":\"SENT\"}");
             return;
         }
         if ("/notifications".equals(path)) {

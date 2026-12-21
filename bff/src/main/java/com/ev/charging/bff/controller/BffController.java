@@ -1,9 +1,11 @@
 package com.ev.charging.bff.controller;
 
 import com.ev.charging.bff.dto.BffViews.DriverDashboardResponse;
+import com.ev.charging.bff.dto.BffViews.DriverHistoryResponse;
 import com.ev.charging.bff.dto.BffViews.ExploreStationsResponse;
 import com.ev.charging.bff.dto.BffViews.OperatorDashboardResponse;
 import com.ev.charging.bff.dto.BffViews.StationDetailsResponse;
+import com.ev.charging.bff.dto.DownstreamViews.NotificationView;
 import com.ev.charging.bff.dto.DownstreamViews.ReservationView;
 import com.ev.charging.bff.dto.DownstreamViews.SessionView;
 import com.ev.charging.bff.security.BffRequestContext;
@@ -11,7 +13,10 @@ import com.ev.charging.bff.security.BffRequestContextResolver;
 import com.ev.charging.bff.service.BffAggregationService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -67,6 +73,14 @@ public class BffController {
         return aggregationService.getDriverDashboard(userId, ctx);
     }
 
+    @GetMapping({"/driver/history", "/history"})
+    public DriverHistoryResponse getDriverHistory(
+            @RequestParam(required = false) String userId,
+            HttpServletRequest request) {
+        BffRequestContext ctx = contextResolver.requireAuthenticated(request);
+        return aggregationService.getDriverHistory(userId, ctx);
+    }
+
     @PostMapping({"/bookings", "/reservations"})
     public ResponseEntity<ReservationView> createBooking(
             @RequestBody Map<String, Object> body,
@@ -75,6 +89,16 @@ public class BffController {
         contextResolver.requireIdempotencyKey(request);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(aggregationService.createBooking(body, ctx));
+    }
+
+    @PostMapping({"/bookings/{reservationId}/cancel", "/reservations/{reservationId}/cancel"})
+    public ReservationView cancelBooking(
+            @PathVariable Long reservationId,
+            @RequestBody(required = false) Map<String, Object> body,
+            HttpServletRequest request) {
+        BffRequestContext ctx = contextResolver.requireAuthenticated(request);
+        contextResolver.requireIdempotencyKey(request);
+        return aggregationService.cancelBooking(reservationId, body, ctx);
     }
 
     @PostMapping("/sessions/start")
@@ -95,6 +119,34 @@ public class BffController {
         BffRequestContext ctx = contextResolver.requireAuthenticated(request);
         contextResolver.requireIdempotencyKey(request);
         return aggregationService.stopSession(sessionId, body, ctx);
+    }
+
+    @GetMapping("/invoices/{sessionId}/pdf")
+    public ResponseEntity<byte[]> downloadInvoicePdf(
+            @PathVariable Long sessionId,
+            HttpServletRequest request) {
+        BffRequestContext ctx = contextResolver.requireAuthenticated(request);
+        byte[] pdf = aggregationService.downloadInvoicePdf(sessionId, ctx);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDisposition(
+                ContentDisposition.attachment().filename("voltgrid-invoice-" + sessionId + ".pdf").build());
+        return ResponseEntity.ok().headers(headers).body(pdf);
+    }
+
+    @GetMapping("/notifications")
+    public List<NotificationView> listNotifications(HttpServletRequest request) {
+        BffRequestContext ctx = contextResolver.requireAuthenticated(request);
+        return aggregationService.listNotifications(ctx);
+    }
+
+    @PostMapping("/notifications/{id}/read")
+    public NotificationView markNotificationRead(
+            @PathVariable Long id,
+            HttpServletRequest request) {
+        BffRequestContext ctx = contextResolver.requireAuthenticated(request);
+        contextResolver.requireIdempotencyKey(request);
+        return aggregationService.markNotificationRead(id, ctx);
     }
 
     @GetMapping("/operator/dashboard")

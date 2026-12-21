@@ -1,8 +1,35 @@
 spring:
   application:
     name: bff
+  threads:
+    virtual:
+      enabled: true
   config:
     import: optional:file:.env[.properties],optional:file:../.env[.properties],optional:file:../../.env[.properties]
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 500ms
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    admin:
+      auto-create: ${KAFKA_ADMIN_AUTO_CREATE:false}
+      fail-fast: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        delivery.timeout.ms: 1500
+        request.timeout.ms: 1000
+        max.block.ms: 1000
+    consumer:
+      group-id: bff-sse
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: latest
+    listener:
+      auto-startup: ${KAFKA_LISTENER_ENABLED:false}
 
 server:
   port: ${BFF_PORT:8080}
@@ -15,6 +42,9 @@ management:
   endpoint:
     health:
       show-details: always
+  health:
+    redis:
+      enabled: false
 
 voltgrid:
   env: ${VOLTGRID_ENV:}
@@ -37,6 +67,26 @@ bff:
     cookie-same-site: ${BFF_COOKIE_SAME_SITE:Lax}
     access-cookie-max-age-seconds: ${BFF_ACCESS_COOKIE_TTL_SECONDS:900}
     refresh-cookie-max-age-seconds: ${BFF_REFRESH_COOKIE_TTL_SECONDS:604800}
+  sse:
+    enabled: ${BFF_SSE_ENABLED:true}
+    heartbeat-initial-delay-ms: ${BFF_SSE_HEARTBEAT_INITIAL_DELAY_MS:500}
+    heartbeat-interval-ms: ${BFF_SSE_HEARTBEAT_INTERVAL_MS:15000}
+    emitter-timeout-ms: ${BFF_SSE_EMITTER_TIMEOUT_MS:300000}
+  rate-limit:
+    enabled: ${BFF_RATE_LIMIT_ENABLED:true}
+    fail-open: ${BFF_RATE_LIMIT_FAIL_OPEN:true}
+    auth-route:
+      capacity: ${BFF_RL_AUTH_CAPACITY:15}
+      refill-tokens-per-second: ${BFF_RL_AUTH_REFILL:3.0}
+    mutation-route:
+      capacity: ${BFF_RL_MUTATION_CAPACITY:30}
+      refill-tokens-per-second: ${BFF_RL_MUTATION_REFILL:5.0}
+    read-route:
+      capacity: ${BFF_RL_READ_CAPACITY:120}
+      refill-tokens-per-second: ${BFF_RL_READ_REFILL:20.0}
+    stream-route:
+      capacity: ${BFF_RL_STREAM_CAPACITY:60}
+      refill-tokens-per-second: ${BFF_RL_STREAM_REFILL:10.0}
   clients:
     user-base-url: ${USER_SERVICE_URL:http://localhost:8081}
     station-base-url: ${STATION_SERVICE_URL:http://localhost:8082}

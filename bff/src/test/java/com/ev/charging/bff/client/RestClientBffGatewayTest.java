@@ -108,6 +108,13 @@ class RestClientBffGatewayTest {
                 .andExpect(method(HttpMethod.GET))
                 .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
 
+        mockServer.expect(requestTo("http://reservation-svc/reservations/99/cancel"))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(header("Idempotency-Key", "idem-001"))
+                .andRespond(withSuccess(
+                        "{\"reservationId\":99,\"chargerId\":10,\"userId\":\"42\",\"status\":\"CANCELLED\"}",
+                        MediaType.APPLICATION_JSON));
+
         StationSearchPageView search = gateway.searchStations(12.97, 77.59, 5.0, null, null, null, null, 0, 10, ctx);
         assertThat(search.items()).isEmpty();
 
@@ -125,6 +132,9 @@ class RestClientBffGatewayTest {
 
         List<PayoutView> payouts = gateway.listOperatorPayouts(7L, ctx);
         assertThat(payouts).isEmpty();
+
+        ReservationView cancelled = gateway.cancelReservation(99L, Map.of("reason", "Change of plan"), ctx);
+        assertThat(cancelled.status()).isEqualTo("CANCELLED");
 
         mockServer.verify();
     }

@@ -4,6 +4,7 @@ import com.ev.charging.bff.client.BffDownstreamGateway;
 import com.ev.charging.bff.config.BffProperties;
 import com.ev.charging.bff.dto.BffViews.ChargerDetailItem;
 import com.ev.charging.bff.dto.BffViews.DriverDashboardResponse;
+import com.ev.charging.bff.dto.BffViews.DriverHistoryResponse;
 import com.ev.charging.bff.dto.BffViews.ExploreStationItem;
 import com.ev.charging.bff.dto.BffViews.ExploreStationsResponse;
 import com.ev.charging.bff.dto.BffViews.OperatorDashboardResponse;
@@ -464,6 +465,71 @@ public class BffAggregationService {
 
     public SessionView stopSession(Long sessionId, Map<String, Object> body, BffRequestContext ctx) {
         return callProtected("session", () -> gateway.stopSession(sessionId, body, ctx));
+    }
+
+    public ReservationView cancelBooking(Long reservationId, Map<String, Object> body, BffRequestContext ctx) {
+        return callProtected("reservation", () -> gateway.cancelReservation(reservationId, body, ctx));
+    }
+
+    public DriverHistoryResponse getDriverHistory(String requestedUserId, BffRequestContext ctx) {
+        long startNanos = System.nanoTime();
+        String userId = resolveAllowedUserId(requestedUserId, ctx);
+        Set<String> degraded = new LinkedHashSet<>();
+
+        CompletableFuture<List<SessionView>> sessionsFuture = callWithFallback(
+                "session", () -> gateway.listSessionsByUser(userId, ctx), List.of(), degraded);
+        CompletableFuture<List<InvoiceView>> invoicesFuture = callWithFallback(
+                "billing", () -> gateway.listInvoicesByUser(userId, ctx), List.of(), degraded);
+        CompletableFuture<List<ReservationView>> reservationsFuture = callWithFallback(
+                "reservation", () -> gateway.listReservationsByUser(userId, ctx), List.of(), degraded);
+
+        return new DriverHistoryResponse(
+                userId,
+                sessionsFuture.join(),
+                invoicesFuture.join(),
+                reservationsFuture.join(),
+                List.copyOf(degraded),
+                elapsedMs(startNanos),
+                ctx.traceId());
+    }
+
+    public byte[] downloadInvoicePdf(Long sessionId, BffRequestContext ctx) {
+        InvoiceView invoice = callProtected("billing", () -> gateway.getInvoiceBySession(sessionId, ctx));
+        if (invoice != null
+                && !ctx.principal().hasAnyRole("ADMIN", "OPERATOR")
+                && invoice.userId() != null
+                && !invoice.userId().equals(ctx.principal().userId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Access denied for requested invoice");
+        }
+        return callProtected("billing", () -> gateway.downloadInvoicePdf(sessionId, ctx));
+    }
+
+    public List<NotificationView> listNotifications(BffRequestContext ctx) {
+        return callProtected("notification", () -> gateway.listNotifications(ctx.principal().userId(), ctx));
+    }
+
+    public NotificationView markNotificationRead(Long id, BffRequestContext ctx) {
+        NotificationView updated = callProtected("notification", () -> gateway.markNotificationRead(id, ctx));
+        if (updated != null
+                && !ctx.principal().hasAnyRole("ADMIN")
+                && updated.userId() != null
+                && !updated.userId().equals(ctx.principal().userId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Access denied for requested notification");
+        }
+        return updated;
+    }
+
+    private String resolveAllowedUserId(String requestedUserId, BffRequestContext ctx) {
+        String userId = (requestedUserId != null && !requestedUserId.isBlank())
+                ? requestedUserId.trim()
+                : ctx.principal().userId();
+        if (!ctx.principal().hasAnyRole("ADMIN") && !userId.equals(ctx.principal().userId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Drivers can only view their own data");
+        }
+        return userId;
     }
 
     private TariffBreakdownView buildTariffBreakdown(

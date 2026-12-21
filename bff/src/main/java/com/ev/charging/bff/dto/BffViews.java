@@ -125,6 +125,16 @@ public final class BffViews {
             String traceId) {
     }
 
+    public record DriverHistoryResponse(
+            String userId,
+            List<SessionView> sessions,
+            List<InvoiceView> invoices,
+            List<ReservationView> reservations,
+            List<String> degradedServices,
+            long durationMs,
+            String traceId) {
+    }
+
     public record SettlementSummaryView(
             BigDecimal totalPaidAmount,
             BigDecimal pendingAmount,

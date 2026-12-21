@@ -246,6 +246,17 @@ public class RestClientBffDownstreamGateway implements BffDownstreamGateway {
     }
 
     @Override
+    public ReservationView cancelReservation(Long reservationId, Map<String, Object> body, BffRequestContext ctx) {
+        return execute("reservation-service", () -> reservationClient.post()
+                .uri("/reservations/{reservationId}/cancel", reservationId)
+                .headers(h -> applyContextHeaders(h, ctx, true))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body != null ? body : Map.of())
+                .retrieve()
+                .body(ReservationView.class));
+    }
+
+    @Override
     public List<SessionView> listSessionsByUser(String userId, BffRequestContext ctx) {
         List<SessionView> list = execute("session-service", () -> sessionClient.get()
                 .uri("/sessions?userId={userId}", userId)
@@ -307,6 +318,35 @@ public class RestClientBffDownstreamGateway implements BffDownstreamGateway {
     }
 
     @Override
+    public InvoiceView getInvoiceBySession(Long sessionId, BffRequestContext ctx) {
+        return execute("billing-service", () -> billingClient.get()
+                .uri("/billing/invoices/{sessionId}", sessionId)
+                .headers(h -> applyContextHeaders(h, ctx, false))
+                .retrieve()
+                .body(InvoiceView.class));
+    }
+
+    @Override
+    public byte[] downloadInvoicePdf(Long sessionId, BffRequestContext ctx) {
+        return execute("billing-service", () -> billingClient.get()
+                .uri("/billing/invoices/{sessionId}/pdf", sessionId)
+                .headers(h -> applyContextHeaders(h, ctx, false))
+                .accept(MediaType.APPLICATION_PDF)
+                .retrieve()
+                .body(byte[].class));
+    }
+
+    @Override
+    public List<NotificationView> listNotifications(String userId, BffRequestContext ctx) {
+        List<NotificationView> list = execute("notification-service", () -> notificationClient.get()
+                .uri("/notifications?userId={userId}", userId)
+                .headers(h -> applyContextHeaders(h, ctx, false))
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() { }));
+        return list != null ? list : List.of();
+    }
+
+    @Override
     public List<NotificationView> listUnreadNotifications(String userId, BffRequestContext ctx) {
         List<NotificationView> list = execute("notification-service", () -> notificationClient.get()
                 .uri("/notifications?userId={userId}&unreadOnly=true", userId)
@@ -314,6 +354,15 @@ public class RestClientBffDownstreamGateway implements BffDownstreamGateway {
                 .retrieve()
                 .body(new ParameterizedTypeReference<>() { }));
         return list != null ? list : List.of();
+    }
+
+    @Override
+    public NotificationView markNotificationRead(Long id, BffRequestContext ctx) {
+        return execute("notification-service", () -> notificationClient.post()
+                .uri("/notifications/{id}/read", id)
+                .headers(h -> applyContextHeaders(h, ctx, true))
+                .retrieve()
+                .body(NotificationView.class));
     }
 
     @Override
