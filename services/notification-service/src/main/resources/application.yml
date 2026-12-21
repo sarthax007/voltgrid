@@ -3,6 +3,43 @@ spring:
     name: notification-service
   config:
     import: optional:file:.env[.properties],optional:file:../.env[.properties],optional:file:../../.env[.properties]
+  datasource:
+    url: ${DB_URL:}
+    username: ${DB_USER:}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+  flyway:
+    locations: classpath:db/migration
+    schemas: notification_schema
+    default-schema: notification_schema
+    create-schemas: true
+    baseline-on-migrate: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    admin:
+      auto-create: ${KAFKA_ADMIN_AUTO_CREATE:false}
+      fail-fast: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 0
+      properties:
+        delivery.timeout.ms: 1500
+        request.timeout.ms: 1000
+        max.block.ms: 1000
+    consumer:
+      group-id: notification-service
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+    listener:
+      auto-startup: ${KAFKA_LISTENER_ENABLED:false}
 
 server:
   port: ${NOTIFICATION_SERVICE_PORT:8091}
@@ -11,7 +48,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics,prometheus
   endpoint:
     health:
       show-details: always
@@ -26,3 +63,19 @@ voltgrid:
     port: ${REDIS_PORT:}
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:}
+
+notification:
+  retry:
+    enabled: ${NOTIFICATION_RETRY_ENABLED:false}
+    initial-delay-ms: ${NOTIFICATION_RETRY_INITIAL_DELAY_MS:500}
+    poll-ms: ${NOTIFICATION_RETRY_POLL_MS:5000}
+    batch-size: 50
+    max-retries: ${NOTIFICATION_MAX_RETRIES:3}
+    base-backoff-ms: ${NOTIFICATION_RETRY_BASE_BACKOFF_MS:200}
+    max-backoff-ms: ${NOTIFICATION_RETRY_MAX_BACKOFF_MS:30000}
+    lock-at-least: ${NOTIFICATION_RETRY_LOCK_AT_LEAST:PT2S}
+  channels:
+    email-enabled: true
+    sms-enabled: true
+    push-enabled: true
+    in-app-enabled: true
