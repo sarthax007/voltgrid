@@ -41,6 +41,12 @@ public class Account {
     public enum AccountType {
         DRIVER,
         PLATFORM,
-        OPERATOR
+        OPERATOR,
+        DRIVER_RECEIVABLE,
+        PAYMENT_CLEARING,
+        OPERATOR_PAYABLE,
+        PLATFORM_FEE_REVENUE,
+        TAX_PAYABLE,
+        REFUND_LIABILITY
     }
 }

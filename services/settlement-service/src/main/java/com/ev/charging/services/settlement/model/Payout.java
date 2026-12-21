@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -44,6 +45,25 @@ public class Payout {
 
     @Column(name = "idempotency_key", nullable = false, unique = true)
     private String idempotencyKey;
+
+    @Column(nullable = false)
+    private String currency = "INR";
+
+    @Column(name = "ledger_txn_id")
+    private String ledgerTxnId;
+
+    @Column(name = "session_ids")
+    private String sessionIds;
+
+    @Column(name = "session_count", nullable = false)
+    private Integer sessionCount = 0;
+
+    @Column(name = "failure_reason")
+    private String failureReason;
+
+    @Version
+    @Column(nullable = false)
+    private Long version;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();

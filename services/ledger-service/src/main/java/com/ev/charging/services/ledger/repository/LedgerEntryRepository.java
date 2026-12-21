@@ -19,4 +19,8 @@ public interface LedgerEntryRepository extends Repository<LedgerEntry, Long> {
     List<LedgerEntry> findByTxnId(String txnId);
 
     List<LedgerEntry> findByAccountId(Long accountId);
+
+    List<LedgerEntry> findByReferenceIdOrderByIdAsc(String referenceId);
+
+    List<LedgerEntry> findByReversalOfTxnId(String originalTxnId);
 }

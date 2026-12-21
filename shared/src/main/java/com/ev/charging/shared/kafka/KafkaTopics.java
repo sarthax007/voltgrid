@@ -31,6 +31,7 @@ public final class KafkaTopics {
     public static final String BILLING_SETTLED = "billing.settled";
     public static final String LEDGER_ENTRY_POSTED = "ledger.entry.posted";
     public static final String SETTLEMENT_READY = "settlement.ready";
+    public static final String SETTLEMENT_PAYOUT_COMPLETED = "settlement.payout.completed";
     public static final String OPERATOR_COMMAND_FAILED = "operator.command.failed";
 
     public static final String DLQ_SUFFIX = ".dlq";
@@ -56,6 +57,7 @@ public final class KafkaTopics {
             new TopicSpec(BILLING_SETTLED, 6, 1, "sessionId", false),
             new TopicSpec(LEDGER_ENTRY_POSTED, 6, 1, "txnId", false),
             new TopicSpec(SETTLEMENT_READY, 6, 1, "operatorId", false),
+            new TopicSpec(SETTLEMENT_PAYOUT_COMPLETED, 6, 1, "operatorId", false),
             new TopicSpec(OPERATOR_COMMAND_FAILED, 6, 1, "operatorCode", false));
 
     private KafkaTopics() {

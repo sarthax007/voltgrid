@@ -215,10 +215,21 @@ class StationKafkaOutboxAndMultiInstanceCacheIntegrationTest {
                         "--spring.kafka.admin.auto-create=false",
                         "--spring.kafka.listener.auto-startup=true",
                         "--voltgrid.kafka.outbox.enabled=false",
+                        "--voltgrid.kafka.outbox.initial-delay-ms=600000",
+                        "--voltgrid.kafka.outbox.poll-ms=600000",
                         "--station.seed.enabled=false",
                         "--station.kafka.instance-group-id=station-cache-invalidator-instance-2")) {
 
             StationManagementService instance2Mgmt = instance2Ctx.getBean(StationManagementService.class);
+            StationCacheInvalidationConsumer instance2Consumer =
+                    instance2Ctx.getBean(StationCacheInvalidationConsumer.class);
+
+            // Wait for Instance 2's consumer to assign partitions and drain the earlier STATION_CREATED event
+            long initDeadline = System.currentTimeMillis() + 10_000L;
+            while (System.currentTimeMillis() < initDeadline && instance2Consumer.getInvalidationsApplied() < 1) {
+                Thread.sleep(100L);
+            }
+            assertThat(instance2Consumer.getInvalidationsApplied()).isGreaterThanOrEqualTo(1);
 
             // Warm Instance 2's in-process L1 Caffeine cache
             StationDetailDto cachedOnInstance2 = instance2Mgmt.getStationDetail(stationId);
