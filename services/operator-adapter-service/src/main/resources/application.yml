@@ -3,6 +3,18 @@ spring:
     name: operator-adapter-service
   config:
     import: optional:file:.env[.properties],optional:file:../.env[.properties],optional:file:../../.env[.properties]
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    admin:
+      auto-create: ${KAFKA_ADMIN_AUTO_CREATE:false}
+      fail-fast: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        delivery.timeout.ms: 1500
+        request.timeout.ms: 1000
+        max.block.ms: 500
 
 server:
   port: ${OPERATOR_ADAPTER_SERVICE_PORT:8090}
@@ -11,10 +23,16 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics,prometheus
   endpoint:
     health:
       show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
 
 voltgrid:
   env: ${VOLTGRID_ENV:}
@@ -26,3 +44,21 @@ voltgrid:
     port: ${REDIS_PORT:}
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:}
+
+operator-adapter:
+  simulator:
+    initial-chargers: ${OPERATOR_SIMULATOR_CHARGERS:120}
+    scheduler-enabled: ${OPERATOR_SIMULATOR_SCHEDULER_ENABLED:false}
+    tick-interval-ms: ${OPERATOR_SIMULATOR_TICK_MS:5000}
+    telemetry-step-seconds: ${OPERATOR_SIMULATOR_STEP_SECONDS:15}
+  resilience:
+    sliding-window-size: ${OPERATOR_CB_WINDOW_SIZE:6}
+    minimum-number-of-calls: ${OPERATOR_CB_MIN_CALLS:4}
+    failure-rate-threshold: ${OPERATOR_CB_FAILURE_RATE:50.0}
+    wait-duration-in-open-state-ms: ${OPERATOR_CB_WAIT_OPEN_MS:10000}
+    permitted-calls-in-half-open-state: ${OPERATOR_CB_HALF_OPEN_CALLS:2}
+    timeout-ms: ${OPERATOR_TIMEOUT_MS:800}
+    bulkhead-max-concurrent-calls: ${OPERATOR_BULKHEAD_MAX_CONCURRENT:16}
+    bulkhead-max-wait-ms: ${OPERATOR_BULKHEAD_MAX_WAIT_MS:50}
+    read-retry-max-attempts: ${OPERATOR_READ_RETRY_ATTEMPTS:2}
+    read-retry-wait-ms: ${OPERATOR_READ_RETRY_WAIT_MS:50}

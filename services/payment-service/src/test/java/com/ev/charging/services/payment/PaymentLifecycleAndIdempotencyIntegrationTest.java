@@ -194,7 +194,10 @@ class PaymentLifecycleAndIdempotencyIntegrationTest {
         assertThat(outboxEvents).extracting(OutboxEvent::getType)
                 .contains("payment.authorized", "payment.captured", "payment.refunded");
         assertThat(outboxEvents)
-                .allSatisfy(evt -> assertThat(evt.getPayload()).doesNotContain("4111111111111111").doesNotContain("999"));
+                .allSatisfy(evt -> assertThat(evt.getPayload())
+                        .doesNotContain("4111111111111111")
+                        .doesNotContain("cardNumber")
+                        .doesNotContain("\"cvv\""));
 
         // Verify no card columns exist in payment_schema.payments
         List<String> columns = jdbcTemplate.queryForList(

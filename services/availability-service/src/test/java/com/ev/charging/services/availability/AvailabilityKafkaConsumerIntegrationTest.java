@@ -26,7 +26,9 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
+import com.ev.charging.shared.kafka.events.ChargerStatusUpdatedEvent;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -39,7 +41,10 @@ import static org.assertj.core.api.Assertions.assertThat;
         "voltgrid.env=test",
         "voltgrid.security.jwt-secret=voltgrid-test-jwt-secret-key-at-least-32-chars",
         "voltgrid.security.internal-token-secret=voltgrid-test-internal-secret-at-least-32",
-        "spring.kafka.listener.auto-startup=true"
+        "spring.kafka.admin.auto-create=true",
+        "spring.kafka.listener.auto-startup=true",
+        "spring.kafka.producer.properties.max.block.ms=10000",
+        "spring.kafka.producer.properties.delivery.timeout.ms=10000"
 })
 class AvailabilityKafkaConsumerIntegrationTest {
 
@@ -120,6 +125,46 @@ class AvailabilityKafkaConsumerIntegrationTest {
             Thread.sleep(100L);
         }
         assertThat(currentStatus).isEqualTo(ChargerAvailabilityStatus.AVAILABLE);
+
+        // Operator charger.status.updated event (CHARGING -> UNKNOWN) updates availability within seconds
+        EventEnvelope operatorCharging = EventEnvelope.of(
+                "charger.status_changed",
+                "trace-avail-op-1",
+                "operator-adapter-service",
+                new ChargerStatusUpdatedEvent("CHG-8801", 10L, "CHARGING", 0, Instant.now()));
+        kafkaTemplate.send(KafkaTopics.CHARGER_STATUS_UPDATED, "CHG-8801",
+                objectMapper.writeValueAsString(operatorCharging)).get();
+
+        long opDeadline = System.currentTimeMillis() + 5_000L;
+        ChargerAvailabilityStatus opStatus = ChargerAvailabilityStatus.UNKNOWN;
+        while (System.currentTimeMillis() < opDeadline) {
+            opStatus = restTemplate.getForEntity("/availability/CHG-8801", ChargerAvailabilityDto.class)
+                    .getBody().status();
+            if (opStatus == ChargerAvailabilityStatus.CHARGING) {
+                break;
+            }
+            Thread.sleep(100L);
+        }
+        assertThat(opStatus).isEqualTo(ChargerAvailabilityStatus.CHARGING);
+
+        EventEnvelope operatorUnknown = EventEnvelope.of(
+                "charger.status_changed",
+                "trace-avail-op-2",
+                "operator-adapter-service",
+                new ChargerStatusUpdatedEvent("CHG-8801", 10L, "UNKNOWN", 0, Instant.now()));
+        kafkaTemplate.send(KafkaTopics.CHARGER_STATUS_UPDATED, "CHG-8801",
+                objectMapper.writeValueAsString(operatorUnknown)).get();
+
+        long unknownDeadline = System.currentTimeMillis() + 5_000L;
+        while (System.currentTimeMillis() < unknownDeadline) {
+            opStatus = restTemplate.getForEntity("/availability/CHG-8801", ChargerAvailabilityDto.class)
+                    .getBody().status();
+            if (opStatus == ChargerAvailabilityStatus.UNKNOWN) {
+                break;
+            }
+            Thread.sleep(100L);
+        }
+        assertThat(opStatus).isEqualTo(ChargerAvailabilityStatus.UNKNOWN);
 
         // Malformed message -> DLQ
         kafkaTemplate.send(KafkaTopics.CHARGER_STATUS_UPDATED, "bad-key", "{\"bad\":\"poison-avail\"}").get();
