@@ -65,7 +65,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         "voltgrid.security.internal-token-secret=voltgrid-test-internal-secret-at-least-32",
         "station.seed.enabled=false",
         "voltgrid.kafka.outbox.enabled=true",
-        "voltgrid.kafka.outbox.poll-ms=60000",
+        "voltgrid.kafka.outbox.initial-delay-ms=600000",
+        "voltgrid.kafka.outbox.poll-ms=600000",
         "voltgrid.kafka.outbox.base-backoff-ms=100",
         "voltgrid.kafka.outbox.send-timeout-ms=1000",
         "spring.kafka.admin.auto-create=true",
@@ -283,9 +284,17 @@ class StationKafkaOutboxAndMultiInstanceCacheIntegrationTest {
             kafka.getDockerClient().unpauseContainerCmd(kafka.getContainerId()).exec();
         }
 
-        // Wait briefly for 100ms backoff window and relay recovery
-        Thread.sleep(250L);
-        RelayBatchOutcome recovered = outboxRelay.relayOnce();
+        // Wait for backoff window and Kafka broker recovery on CI
+        RelayBatchOutcome recovered = null;
+        long recoverDeadline = System.currentTimeMillis() + 8_000L;
+        while (System.currentTimeMillis() < recoverDeadline) {
+            Thread.sleep(250L);
+            recovered = outboxRelay.relayOnce();
+            if (recovered.published() == 1) {
+                break;
+            }
+        }
+        assertThat(recovered).isNotNull();
         assertThat(recovered.published()).isEqualTo(1);
         assertThat(outboxEventRepository.findByStatusOrderByIdAsc("PENDING")).isEmpty();
 
@@ -324,7 +333,7 @@ class StationKafkaOutboxAndMultiInstanceCacheIntegrationTest {
                 ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName()))) {
             dlqConsumer.subscribe(List.of(KafkaTopics.dlqTopic(KafkaTopics.STATION_UPDATED)));
             boolean dlqReceived = false;
-            long dlqDeadline = System.currentTimeMillis() + 12_000L;
+            long dlqDeadline = System.currentTimeMillis() + 20_000L;
             while (System.currentTimeMillis() < dlqDeadline) {
                 ConsumerRecords<String, String> records = dlqConsumer.poll(Duration.ofMillis(300));
                 for (var rec : records) {

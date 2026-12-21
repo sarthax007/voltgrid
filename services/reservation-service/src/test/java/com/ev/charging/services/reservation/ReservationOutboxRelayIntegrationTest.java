@@ -45,7 +45,8 @@ import static org.assertj.core.api.Assertions.assertThat;
         "voltgrid.security.jwt-secret=voltgrid-test-jwt-secret-key-at-least-32-chars",
         "voltgrid.security.internal-token-secret=voltgrid-test-internal-secret-at-least-32",
         "voltgrid.kafka.outbox.enabled=true",
-        "voltgrid.kafka.outbox.poll-ms=60000",
+        "voltgrid.kafka.outbox.initial-delay-ms=600000",
+        "voltgrid.kafka.outbox.poll-ms=600000",
         "spring.kafka.listener.auto-startup=true",
         "reservation.scheduler.enabled=false"
 })

@@ -39,7 +39,9 @@ public class ReservationOutboxRelay {
     @Value("${voltgrid.kafka.outbox.max-retries:20}")
     private int maxRetries;
 
-    @Scheduled(fixedDelayString = "${voltgrid.kafka.outbox.poll-ms:500}")
+    @Scheduled(
+            initialDelayString = "${voltgrid.kafka.outbox.initial-delay-ms:500}",
+            fixedDelayString = "${voltgrid.kafka.outbox.poll-ms:500}")
     public void pollAndPublish() {
         relayOnce();
     }

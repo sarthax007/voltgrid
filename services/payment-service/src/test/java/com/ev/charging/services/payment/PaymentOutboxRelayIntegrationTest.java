@@ -42,7 +42,8 @@ import static org.assertj.core.api.Assertions.assertThat;
         "voltgrid.redis.host=localhost",
         "voltgrid.redis.port=6379",
         "voltgrid.kafka.outbox.enabled=true",
-        "voltgrid.kafka.outbox.poll-ms=60000",
+        "voltgrid.kafka.outbox.initial-delay-ms=600000",
+        "voltgrid.kafka.outbox.poll-ms=600000",
         "payment.gateway.mode=success"
 })
 class PaymentOutboxRelayIntegrationTest {

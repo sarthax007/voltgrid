@@ -81,6 +81,8 @@ import static org.mockito.Mockito.when;
         "spring.kafka.producer.properties.max.block.ms=10000",
         "spring.kafka.producer.properties.delivery.timeout.ms=10000",
         "voltgrid.kafka.outbox.enabled=true",
+        "voltgrid.kafka.outbox.initial-delay-ms=600000",
+        "voltgrid.kafka.outbox.poll-ms=600000",
         "session.scheduler.enabled=false",
         "session.starting-timeout-seconds=10"
 })
