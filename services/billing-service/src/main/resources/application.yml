@@ -3,6 +3,43 @@ spring:
     name: billing-service
   config:
     import: optional:file:.env[.properties],optional:file:../.env[.properties],optional:file:../../.env[.properties]
+  datasource:
+    url: ${DB_URL:}
+    username: ${DB_USER:}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+  flyway:
+    locations: classpath:db/migration
+    schemas: billing_schema
+    default-schema: billing_schema
+    create-schemas: true
+    baseline-on-migrate: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    admin:
+      auto-create: ${KAFKA_ADMIN_AUTO_CREATE:false}
+      fail-fast: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 0
+      properties:
+        delivery.timeout.ms: 1500
+        request.timeout.ms: 1000
+        max.block.ms: 1000
+    consumer:
+      group-id: billing-service
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+    listener:
+      auto-startup: ${KAFKA_LISTENER_ENABLED:false}
 
 server:
   port: ${BILLING_SERVICE_PORT:8087}
@@ -11,7 +48,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics,prometheus
   endpoint:
     health:
       show-details: always
@@ -26,3 +63,26 @@ voltgrid:
     port: ${REDIS_PORT:}
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:}
+    outbox:
+      enabled: ${KAFKA_OUTBOX_ENABLED:false}
+      initial-delay-ms: ${KAFKA_OUTBOX_INITIAL_DELAY_MS:500}
+      poll-ms: ${KAFKA_OUTBOX_POLL_MS:500}
+      batch-size: 50
+      send-timeout-ms: 1500
+      base-backoff-ms: 200
+      max-backoff-ms: 10000
+      max-retries: 20
+
+billing:
+  currency: ${BILLING_CURRENCY:INR}
+  default-unit-price-per-kwh: ${BILLING_DEFAULT_UNIT_PRICE:18.0000}
+  default-session-fee: ${BILLING_DEFAULT_SESSION_FEE:10.00}
+  default-idle-fee-per-min: ${BILLING_DEFAULT_IDLE_PER_MIN:2.0000}
+  default-free-idle-minutes: ${BILLING_DEFAULT_FREE_IDLE_MIN:10}
+  default-gst-rate: ${BILLING_DEFAULT_GST_RATE:0.1800}
+  default-commission-pct: ${BILLING_DEFAULT_COMMISSION_PCT:0.1000}
+  clients:
+    payment-base-url: ${PAYMENT_SERVICE_URL:http://localhost:8086}
+    session-base-url: ${SESSION_SERVICE_URL:http://localhost:8085}
+    connect-timeout-ms: 1000
+    read-timeout-ms: 2500

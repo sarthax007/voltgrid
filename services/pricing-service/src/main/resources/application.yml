@@ -3,6 +3,11 @@ spring:
     name: pricing-service
   config:
     import: optional:file:.env[.properties],optional:file:../.env[.properties],optional:file:../../.env[.properties]
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 500ms
 
 server:
   port: ${PRICING_SERVICE_PORT:8092}
@@ -11,10 +16,13 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics,prometheus
   endpoint:
     health:
       show-details: always
+  health:
+    redis:
+      enabled: false
 
 voltgrid:
   env: ${VOLTGRID_ENV:}
@@ -26,3 +34,32 @@ voltgrid:
     port: ${REDIS_PORT:}
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:}
+
+pricing:
+  currency: ${PRICING_CURRENCY:INR}
+  default-base-price-per-kwh: ${PRICING_DEFAULT_BASE_PER_KWH:18.0000}
+  default-session-fee: ${PRICING_DEFAULT_SESSION_FEE:10.00}
+  default-idle-fee-per-min: ${PRICING_DEFAULT_IDLE_PER_MIN:2.0000}
+  default-free-idle-minutes: ${PRICING_DEFAULT_FREE_IDLE_MIN:10}
+  default-gst-rate: ${PRICING_DEFAULT_GST_RATE:0.1800}
+  quote-ttl-seconds: ${PRICING_QUOTE_TTL_SECONDS:900}
+  peak-start-hour: ${PRICING_PEAK_START_HOUR:17}
+  peak-end-hour: ${PRICING_PEAK_END_HOUR:22}
+  peak-multiplier: ${PRICING_PEAK_MULTIPLIER:1.2500}
+  off-peak-start-hour: ${PRICING_OFF_PEAK_START_HOUR:0}
+  off-peak-end-hour: ${PRICING_OFF_PEAK_END_HOUR:6}
+  off-peak-multiplier: ${PRICING_OFF_PEAK_MULTIPLIER:0.8500}
+  surge:
+    enabled: ${PRICING_SURGE_ENABLED:true}
+    max-multiplier: ${PRICING_SURGE_MAX_MULTIPLIER:1.7500}
+    utilisation-threshold: ${PRICING_SURGE_UTIL_THRESHOLD:0.7000}
+    demand-reference-count: ${PRICING_SURGE_DEMAND_REF:20}
+  cache:
+    l1-ttl-seconds: ${PRICING_CACHE_L1_TTL_SECONDS:300}
+    l1-max-size: ${PRICING_CACHE_L1_MAX_SIZE:5000}
+    l2-ttl-seconds: ${PRICING_CACHE_L2_TTL_SECONDS:60}
+    l2-jitter-seconds: ${PRICING_CACHE_L2_JITTER_SECONDS:15}
+  clients:
+    station-base-url: ${STATION_SERVICE_URL:http://localhost:8082}
+    connect-timeout-ms: 1000
+    read-timeout-ms: 2000
