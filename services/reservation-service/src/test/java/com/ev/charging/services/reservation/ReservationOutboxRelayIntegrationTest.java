@@ -47,6 +47,9 @@ import static org.assertj.core.api.Assertions.assertThat;
         "voltgrid.kafka.outbox.enabled=true",
         "voltgrid.kafka.outbox.initial-delay-ms=600000",
         "voltgrid.kafka.outbox.poll-ms=600000",
+        "voltgrid.kafka.outbox.send-timeout-ms=5000",
+        "spring.kafka.producer.properties.max.block.ms=10000",
+        "spring.kafka.producer.properties.delivery.timeout.ms=10000",
         "spring.kafka.listener.auto-startup=true",
         "reservation.scheduler.enabled=false"
 })

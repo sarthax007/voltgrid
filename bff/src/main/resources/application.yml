@@ -11,7 +11,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics,prometheus
   endpoint:
     health:
       show-details: always
@@ -26,3 +26,58 @@ voltgrid:
     port: ${REDIS_PORT:}
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:}
+
+bff:
+  cors:
+    allowed-origin-patterns: ${BFF_CORS_ORIGINS:http://localhost:*,http://127.0.0.1:*}
+  auth:
+    access-cookie-name: voltgrid_access
+    refresh-cookie-name: voltgrid_refresh
+    cookie-secure: ${BFF_COOKIE_SECURE:false}
+    cookie-same-site: ${BFF_COOKIE_SAME_SITE:Lax}
+    access-cookie-max-age-seconds: ${BFF_ACCESS_COOKIE_TTL_SECONDS:900}
+    refresh-cookie-max-age-seconds: ${BFF_REFRESH_COOKIE_TTL_SECONDS:604800}
+  clients:
+    user-base-url: ${USER_SERVICE_URL:http://localhost:8081}
+    station-base-url: ${STATION_SERVICE_URL:http://localhost:8082}
+    availability-base-url: ${AVAILABILITY_SERVICE_URL:http://localhost:8083}
+    reservation-base-url: ${RESERVATION_SERVICE_URL:http://localhost:8084}
+    session-base-url: ${SESSION_SERVICE_URL:http://localhost:8085}
+    payment-base-url: ${PAYMENT_SERVICE_URL:http://localhost:8086}
+    billing-base-url: ${BILLING_SERVICE_URL:http://localhost:8087}
+    settlement-base-url: ${SETTLEMENT_SERVICE_URL:http://localhost:8089}
+    operator-adapter-base-url: ${OPERATOR_ADAPTER_SERVICE_URL:http://localhost:8090}
+    notification-base-url: ${NOTIFICATION_SERVICE_URL:http://localhost:8091}
+    pricing-base-url: ${PRICING_SERVICE_URL:http://localhost:8092}
+    connect-timeout-ms: ${BFF_CLIENT_CONNECT_TIMEOUT_MS:1000}
+    read-timeout-ms: ${BFF_CLIENT_READ_TIMEOUT_MS:2000}
+    aggregation-timeout-ms: ${BFF_AGGREGATION_TIMEOUT_MS:2500}
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 2
+    instances:
+      station:
+        baseConfig: default
+      availability:
+        baseConfig: default
+      pricing:
+        baseConfig: default
+      reservation:
+        baseConfig: default
+      session:
+        baseConfig: default
+      billing:
+        baseConfig: default
+      notification:
+        baseConfig: default
+      settlement:
+        baseConfig: default
+      operatorAdapter:
+        baseConfig: default

@@ -1,0 +1,91 @@
+package com.ev.charging.bff.config;
+
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import lombok.Data;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.validation.annotation.Validated;
+
+import java.util.List;
+
+@Data
+@Validated
+@ConfigurationProperties(prefix = "bff")
+public class BffProperties {
+
+    private Cors cors = new Cors();
+    private Auth auth = new Auth();
+    private Clients clients = new Clients();
+
+    @Data
+    public static class Cors {
+        @NotEmpty
+        private List<String> allowedOriginPatterns = List.of("http://localhost:*", "http://127.0.0.1:*");
+    }
+
+    @Data
+    public static class Auth {
+        @NotBlank
+        private String accessCookieName = "voltgrid_access";
+
+        @NotBlank
+        private String refreshCookieName = "voltgrid_refresh";
+
+        private boolean cookieSecure;
+
+        @NotBlank
+        private String cookieSameSite = "Lax";
+
+        @Min(60)
+        private long accessCookieMaxAgeSeconds = 900L;
+
+        @Min(60)
+        private long refreshCookieMaxAgeSeconds = 604800L;
+    }
+
+    @Data
+    public static class Clients {
+        @NotBlank
+        private String userBaseUrl = "http://localhost:8081";
+
+        @NotBlank
+        private String stationBaseUrl = "http://localhost:8082";
+
+        @NotBlank
+        private String availabilityBaseUrl = "http://localhost:8083";
+
+        @NotBlank
+        private String reservationBaseUrl = "http://localhost:8084";
+
+        @NotBlank
+        private String sessionBaseUrl = "http://localhost:8085";
+
+        @NotBlank
+        private String paymentBaseUrl = "http://localhost:8086";
+
+        @NotBlank
+        private String billingBaseUrl = "http://localhost:8087";
+
+        @NotBlank
+        private String settlementBaseUrl = "http://localhost:8089";
+
+        @NotBlank
+        private String operatorAdapterBaseUrl = "http://localhost:8090";
+
+        @NotBlank
+        private String notificationBaseUrl = "http://localhost:8091";
+
+        @NotBlank
+        private String pricingBaseUrl = "http://localhost:8092";
+
+        @Min(100)
+        private int connectTimeoutMs = 1000;
+
+        @Min(100)
+        private int readTimeoutMs = 2000;
+
+        @Min(100)
+        private long aggregationTimeoutMs = 2500L;
+    }
+}
