@@ -98,7 +98,38 @@ public class BffAggregationService {
 
         StationSearchPageView searchPage = callProtected("station", () -> gateway.searchStations(
                 lat, lng, radiusKm, connector, minPowerKw, minPrice, maxPrice, page, size, ctx));
+        return enrichSearchPage(searchPage, kwh, page, size, startNanos, ctx);
+    }
 
+    public ExploreStationsResponse exploreNearbyStations(
+            double lat,
+            double lng,
+            double radiusKm,
+            String connector,
+            Integer minPowerKw,
+            Double minPrice,
+            Double maxPrice,
+            int page,
+            int size,
+            BigDecimal estimatedKwh,
+            BffRequestContext ctx) {
+        long startNanos = System.nanoTime();
+        BigDecimal kwh = (estimatedKwh != null && estimatedKwh.compareTo(BigDecimal.ZERO) > 0)
+                ? estimatedKwh
+                : new BigDecimal("20.00");
+
+        StationSearchPageView searchPage = callProtected("station", () -> gateway.searchNearbyStations(
+                lat, lng, radiusKm, connector, minPowerKw, minPrice, maxPrice, page, size, ctx));
+        return enrichSearchPage(searchPage, kwh, page, size, startNanos, ctx);
+    }
+
+    private ExploreStationsResponse enrichSearchPage(
+            StationSearchPageView searchPage,
+            BigDecimal kwh,
+            int page,
+            int size,
+            long startNanos,
+            BffRequestContext ctx) {
         List<StationSearchItemView> stationItems = (searchPage != null && searchPage.items() != null)
                 ? searchPage.items()
                 : List.of();
@@ -120,27 +151,32 @@ public class BffAggregationService {
                     ctx.traceId());
         }
 
-        List<String> lookupIds = stationItems.stream()
-                .map(s -> String.valueOf(s.id()))
+        List<StationSearchItemView> localItems = stationItems.stream()
+                .filter(s -> s.id() != null && s.id() > 0)
                 .toList();
 
-        CompletableFuture<Map<String, ChargerAvailabilityView>> availabilityFuture = callWithFallback(
-                "availability",
-                () -> {
-                    BatchAvailabilityView batch = gateway.getBatchAvailability(lookupIds, ctx);
-                    Map<String, ChargerAvailabilityView> byId = new LinkedHashMap<>();
-                    if (batch != null && batch.items() != null) {
-                        for (ChargerAvailabilityView item : batch.items()) {
-                            byId.put(item.chargerId(), item);
-                        }
-                    }
-                    return byId;
-                },
-                Map.of(),
-                degraded);
+        CompletableFuture<Map<String, ChargerAvailabilityView>> availabilityFuture = localItems.isEmpty()
+                ? CompletableFuture.completedFuture(Map.of())
+                : callWithFallback(
+                        "availability",
+                        () -> {
+                            List<String> lookupIds = localItems.stream()
+                                    .map(s -> String.valueOf(s.id()))
+                                    .toList();
+                            BatchAvailabilityView batch = gateway.getBatchAvailability(lookupIds, ctx);
+                            Map<String, ChargerAvailabilityView> byId = new LinkedHashMap<>();
+                            if (batch != null && batch.items() != null) {
+                                for (ChargerAvailabilityView item : batch.items()) {
+                                    byId.put(item.chargerId(), item);
+                                }
+                            }
+                            return byId;
+                        },
+                        Map.of(),
+                        degraded);
 
         Map<Long, CompletableFuture<PricingQuoteView>> quoteFutures = new LinkedHashMap<>();
-        for (StationSearchItemView item : stationItems) {
+        for (StationSearchItemView item : localItems) {
             quoteFutures.put(item.id(), callWithFallback(
                     "pricing",
                     () -> gateway.quotePricing(item.id(), item.id(), kwh, ctx),
@@ -152,12 +188,27 @@ public class BffAggregationService {
         List<ExploreStationItem> enriched = new ArrayList<>(stationItems.size());
 
         for (StationSearchItemView st : stationItems) {
-            ChargerAvailabilityView avail = availabilityById.get(String.valueOf(st.id()));
-            String liveStatus = avail != null && avail.status() != null ? avail.status() : "UNKNOWN";
-            int freeSlots = avail != null ? avail.freeSlots() : 0;
-            boolean stale = avail == null || avail.stale();
+            boolean isExternalOsm = st.id() != null && st.id() < 0;
+            ChargerAvailabilityView avail = isExternalOsm ? null : availabilityById.get(String.valueOf(st.id()));
+            String liveStatus;
+            int freeSlots;
+            boolean stale;
+            if (isExternalOsm) {
+                boolean faulted = "OUT_OF_SERVICE".equalsIgnoreCase(st.status())
+                        || "MAINTENANCE".equalsIgnoreCase(st.status());
+                liveStatus = faulted ? "FAULTED" : "AVAILABLE";
+                int baySum = st.connectors() == null ? 2
+                        : st.connectors().stream().mapToInt(c -> Math.max(1, c.chargerCount())).sum();
+                freeSlots = faulted ? 0 : Math.max(1, baySum);
+                stale = false;
+            } else {
+                liveStatus = avail != null && avail.status() != null ? avail.status() : "UNKNOWN";
+                freeSlots = avail != null ? avail.freeSlots() : 0;
+                stale = avail == null || avail.stale();
+            }
 
-            PricingQuoteView quote = quoteFutures.get(st.id()).join();
+            CompletableFuture<PricingQuoteView> qFuture = quoteFutures.get(st.id());
+            PricingQuoteView quote = qFuture != null ? qFuture.join() : null;
             BigDecimal fallbackBase = BigDecimal.valueOf(st.pricePerKwh()).setScale(2, RoundingMode.HALF_UP);
             BigDecimal quotedRate = (quote != null && quote.quotedPricePerKwh() != null)
                     ? quote.quotedPricePerKwh()
@@ -194,7 +245,8 @@ public class BffAggregationService {
                     totalEstimate,
                     currency,
                     st.connectors() != null ? st.connectors() : List.of(),
-                    st.activeTariff()));
+                    st.activeTariff(),
+                    st.accessType() != null ? st.accessType() : "public"));
         }
 
         return new ExploreStationsResponse(
@@ -225,6 +277,46 @@ public class BffAggregationService {
                 ? List.of(String.valueOf(stationId))
                 : rawChargers.stream().map(c -> String.valueOf(c.id())).toList();
         Long pricingChargerId = rawChargers.isEmpty() ? stationId : rawChargers.get(0).id();
+
+        boolean isExternalOsm = stationId != null && stationId < 0;
+        if (isExternalOsm) {
+            List<ChargerDetailItem> osmChargers = rawChargers.stream()
+                    .map(c -> {
+                        boolean faulted = "OUT_OF_SERVICE".equalsIgnoreCase(c.status())
+                                || "MAINTENANCE".equalsIgnoreCase(c.status());
+                        return new ChargerDetailItem(
+                                c.id(),
+                                c.externalRef(),
+                                c.connectorType(),
+                                c.powerKw(),
+                                c.status(),
+                                faulted ? "FAULTED" : "AVAILABLE",
+                                faulted ? 0 : 1,
+                                false);
+                    })
+                    .toList();
+            TariffBreakdownView osmTariff = buildTariffBreakdown(detail, null, null, kwh);
+            return new StationDetailsResponse(
+                    detail.id(),
+                    detail.externalId(),
+                    detail.name(),
+                    detail.address(),
+                    detail.geohash(),
+                    detail.latitude(),
+                    detail.longitude(),
+                    detail.operatorId(),
+                    detail.operatorPk(),
+                    detail.operatorName(),
+                    detail.active(),
+                    detail.status(),
+                    osmChargers,
+                    detail.connectors() != null ? detail.connectors() : List.of(),
+                    osmTariff,
+                    List.of(),
+                    elapsedMs(startNanos),
+                    ctx.traceId(),
+                    detail.createdAt());
+        }
 
         Set<String> degraded = new LinkedHashSet<>();
 

@@ -20,6 +20,7 @@ public class BffProperties {
     private Sse sse = new Sse();
     private RateLimit rateLimit = new RateLimit();
     private Clients clients = new Clients();
+    private Routing routing = new Routing();
 
     @Data
     public static class Cors {
@@ -45,6 +46,14 @@ public class BffProperties {
 
         @Min(60)
         private long refreshCookieMaxAgeSeconds = 604800L;
+
+        private String googleClientId = "";
+
+        @NotBlank
+        private String googleJwksUri = "https://www.googleapis.com/oauth2/v3/certs";
+
+        @Min(1)
+        private long jwksCacheMinutes = 60L;
     }
 
     @Data
@@ -124,12 +133,30 @@ public class BffProperties {
         private String pricingBaseUrl = "http://localhost:8092";
 
         @Min(100)
-        private int connectTimeoutMs = 1000;
+        private int connectTimeoutMs = 2000;
 
         @Min(100)
-        private int readTimeoutMs = 2000;
+        private int readTimeoutMs = 8000;
 
         @Min(100)
-        private long aggregationTimeoutMs = 2500L;
+        private long aggregationTimeoutMs = 8500L;
+    }
+
+    @Data
+    public static class Routing {
+        @NotBlank
+        private String primaryOsrmBaseUrl = "https://router.project-osrm.org";
+
+        @NotBlank
+        private String fallbackOsrmBaseUrl = "https://routing.openstreetmap.de/routed-car";
+
+        @Min(200)
+        private int connectTimeoutMs = 1500;
+
+        @Min(500)
+        private int readTimeoutMs = 4000;
+
+        @Min(1)
+        private long cacheTtlMinutes = 15L;
     }
 }

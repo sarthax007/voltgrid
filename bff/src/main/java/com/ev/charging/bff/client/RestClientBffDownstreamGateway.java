@@ -103,6 +103,39 @@ public class RestClientBffDownstreamGateway implements BffDownstreamGateway {
     }
 
     @Override
+    public AuthTokenView authenticateGoogle(
+            String email,
+            String name,
+            String googleSub,
+            String role,
+            String internalToken,
+            String traceId) {
+        Map<String, Object> payload = new java.util.HashMap<>();
+        payload.put("email", email);
+        if (name != null && !name.isBlank()) {
+            payload.put("name", name);
+        }
+        if (googleSub != null && !googleSub.isBlank()) {
+            payload.put("googleSub", googleSub);
+        }
+        if (role != null && !role.isBlank()) {
+            payload.put("role", role);
+        }
+        return execute("user-service", () -> userClient.post()
+                .uri("/v1/auth/google")
+                .headers(h -> {
+                    applyTrace(h, traceId);
+                    if (internalToken != null && !internalToken.isBlank()) {
+                        h.set("X-Internal-Token", internalToken);
+                    }
+                })
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(payload)
+                .retrieve()
+                .body(AuthTokenView.class));
+    }
+
+    @Override
     public AuthTokenView refresh(String refreshToken, String traceId) {
         return execute("user-service", () -> userClient.post()
                 .uri("/v1/auth/refresh")
@@ -134,7 +167,48 @@ public class RestClientBffDownstreamGateway implements BffDownstreamGateway {
             int page,
             int size,
             BffRequestContext ctx) {
-        UriComponentsBuilder uri = UriComponentsBuilder.fromPath("/v1/stations/search")
+        String uriStr = buildStationSearchUri(
+                "/v1/stations/search", lat, lng, radiusKm, connector, minPowerKw, minPrice, maxPrice, page, size);
+        return execute("station-service", () -> stationClient.get()
+                .uri(uriStr)
+                .headers(h -> applyContextHeaders(h, ctx, false))
+                .retrieve()
+                .body(StationSearchPageView.class));
+    }
+
+    @Override
+    public StationSearchPageView searchNearbyStations(
+            double lat,
+            double lng,
+            double radiusKm,
+            String connector,
+            Integer minPowerKw,
+            Double minPrice,
+            Double maxPrice,
+            int page,
+            int size,
+            BffRequestContext ctx) {
+        String uriStr = buildStationSearchUri(
+                "/v1/stations/nearby", lat, lng, radiusKm, connector, minPowerKw, minPrice, maxPrice, page, size);
+        return execute("station-service", () -> stationClient.get()
+                .uri(uriStr)
+                .headers(h -> applyContextHeaders(h, ctx, false))
+                .retrieve()
+                .body(StationSearchPageView.class));
+    }
+
+    private String buildStationSearchUri(
+            String path,
+            double lat,
+            double lng,
+            double radiusKm,
+            String connector,
+            Integer minPowerKw,
+            Double minPrice,
+            Double maxPrice,
+            int page,
+            int size) {
+        UriComponentsBuilder uri = UriComponentsBuilder.fromPath(path)
                 .queryParam("lat", lat)
                 .queryParam("lng", lng)
                 .queryParam("radiusKm", radiusKm)
@@ -152,12 +226,7 @@ public class RestClientBffDownstreamGateway implements BffDownstreamGateway {
         if (maxPrice != null) {
             uri.queryParam("maxPrice", maxPrice);
         }
-        String uriStr = uri.toUriString();
-        return execute("station-service", () -> stationClient.get()
-                .uri(uriStr)
-                .headers(h -> applyContextHeaders(h, ctx, false))
-                .retrieve()
-                .body(StationSearchPageView.class));
+        return uri.toUriString();
     }
 
     @Override

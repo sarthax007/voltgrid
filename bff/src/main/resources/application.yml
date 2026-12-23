@@ -67,6 +67,9 @@ bff:
     cookie-same-site: ${BFF_COOKIE_SAME_SITE:Lax}
     access-cookie-max-age-seconds: ${BFF_ACCESS_COOKIE_TTL_SECONDS:900}
     refresh-cookie-max-age-seconds: ${BFF_REFRESH_COOKIE_TTL_SECONDS:604800}
+    google-client-id: ${GOOGLE_CLIENT_ID:}
+    google-jwks-uri: ${GOOGLE_JWKS_URI:https://www.googleapis.com/oauth2/v3/certs}
+    jwks-cache-minutes: ${GOOGLE_JWKS_CACHE_MINUTES:60}
   sse:
     enabled: ${BFF_SSE_ENABLED:true}
     heartbeat-initial-delay-ms: ${BFF_SSE_HEARTBEAT_INITIAL_DELAY_MS:500}
@@ -99,9 +102,15 @@ bff:
     operator-adapter-base-url: ${OPERATOR_ADAPTER_SERVICE_URL:http://localhost:8090}
     notification-base-url: ${NOTIFICATION_SERVICE_URL:http://localhost:8091}
     pricing-base-url: ${PRICING_SERVICE_URL:http://localhost:8092}
-    connect-timeout-ms: ${BFF_CLIENT_CONNECT_TIMEOUT_MS:1000}
-    read-timeout-ms: ${BFF_CLIENT_READ_TIMEOUT_MS:2000}
-    aggregation-timeout-ms: ${BFF_AGGREGATION_TIMEOUT_MS:2500}
+    connect-timeout-ms: ${BFF_CLIENT_CONNECT_TIMEOUT_MS:2000}
+    read-timeout-ms: ${BFF_CLIENT_READ_TIMEOUT_MS:8000}
+    aggregation-timeout-ms: ${BFF_AGGREGATION_TIMEOUT_MS:8500}
+  routing:
+    primary-osrm-base-url: ${BFF_OSRM_PRIMARY_URL:https://router.project-osrm.org}
+    fallback-osrm-base-url: ${BFF_OSRM_FALLBACK_URL:https://routing.openstreetmap.de/routed-car}
+    connect-timeout-ms: ${BFF_ROUTING_CONNECT_TIMEOUT_MS:1500}
+    read-timeout-ms: ${BFF_ROUTING_READ_TIMEOUT_MS:4000}
+    cache-ttl-minutes: ${BFF_ROUTING_CACHE_TTL_MINUTES:15}
 
 resilience4j:
   circuitbreaker:

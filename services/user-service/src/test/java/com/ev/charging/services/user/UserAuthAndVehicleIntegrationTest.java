@@ -3,12 +3,15 @@ package com.ev.charging.services.user;
 import com.ev.charging.services.model.User;
 import com.ev.charging.services.repository.UserRepository;
 import com.ev.charging.services.user.dto.AuthResponse;
+import com.ev.charging.services.user.dto.GoogleAuthRequest;
 import com.ev.charging.services.user.dto.LoginRequest;
 import com.ev.charging.services.user.dto.RefreshTokenRequest;
 import com.ev.charging.services.user.dto.RegisterRequest;
 import com.ev.charging.services.user.dto.VehicleDto;
 import com.ev.charging.services.user.dto.VehicleRequest;
 import com.ev.charging.services.user.security.JwtTokenService;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +31,10 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.Date;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -259,6 +266,52 @@ class UserAuthAndVehicleIntegrationTest {
                 new HttpEntity<>(bearer(driverAToken)),
                 Void.class);
         assertThat(ownerDelete.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+    }
+
+    @Test
+    void googleAuthRequiresValidInternalTokenAndAutoProvisionsOrSignsInExistingUser() {
+        GoogleAuthRequest googleReq = new GoogleAuthRequest(
+                "google.ev.driver@voltgrid.io",
+                "Priya Deshmukh",
+                "google-sub-999",
+                User.Role.DRIVER);
+
+        ResponseEntity<String> missingInternal = restTemplate.postForEntity(
+                "/v1/auth/google", googleReq, String.class);
+        assertThat(missingInternal.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+
+        String internalSecret = "voltgrid-test-internal-secret-at-least-32";
+        String validInternalToken = Jwts.builder()
+                .id(UUID.randomUUID().toString())
+                .issuer("voltgrid-bff")
+                .subject("anonymous")
+                .issuedAt(Date.from(Instant.now()))
+                .expiration(Date.from(Instant.now().plusSeconds(120)))
+                .signWith(Keys.hmacShaKeyFor(internalSecret.getBytes(StandardCharsets.UTF_8)))
+                .compact();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("X-Internal-Token", validInternalToken);
+
+        ResponseEntity<AuthResponse> firstSignIn = restTemplate.exchange(
+                "/v1/auth/google",
+                HttpMethod.POST,
+                new HttpEntity<>(googleReq, headers),
+                AuthResponse.class);
+        assertThat(firstSignIn.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(firstSignIn.getBody()).isNotNull();
+        assertThat(firstSignIn.getBody().accessToken()).isNotBlank();
+        assertThat(firstSignIn.getBody().user().email()).isEqualTo("google.ev.driver@voltgrid.io");
+        Long provisionedId = firstSignIn.getBody().user().id();
+
+        ResponseEntity<AuthResponse> secondSignIn = restTemplate.exchange(
+                "/v1/auth/google",
+                HttpMethod.POST,
+                new HttpEntity<>(googleReq, headers),
+                AuthResponse.class);
+        assertThat(secondSignIn.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(secondSignIn.getBody()).isNotNull();
+        assertThat(secondSignIn.getBody().user().id()).isEqualTo(provisionedId);
     }
 
     private String registerAndGetToken(String email, String username, User.Role role) {

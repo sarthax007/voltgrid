@@ -1,6 +1,7 @@
 package com.ev.charging.services.user.controller;
 
 import com.ev.charging.services.user.dto.AuthResponse;
+import com.ev.charging.services.user.dto.GoogleAuthRequest;
 import com.ev.charging.services.user.dto.LoginRequest;
 import com.ev.charging.services.user.dto.RefreshTokenRequest;
 import com.ev.charging.services.user.dto.RegisterRequest;
@@ -15,6 +16,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -33,6 +35,13 @@ public class AuthController {
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest req) {
         return authService.login(req);
+    }
+
+    @PostMapping("/google")
+    public AuthResponse googleLogin(
+            @RequestHeader(value = "X-Internal-Token", required = false) String internalToken,
+            @Valid @RequestBody GoogleAuthRequest req) {
+        return authService.authenticateWithGoogle(req, internalToken);
     }
 
     @PostMapping("/refresh")

@@ -42,6 +42,7 @@ public class SecurityConfig {
                                 "/actuator/info",
                                 "/v1/auth/register",
                                 "/v1/auth/login",
+                                "/v1/auth/google",
                                 "/v1/auth/refresh",
                                 "/v1/vehicles/connector-types")
                         .permitAll()

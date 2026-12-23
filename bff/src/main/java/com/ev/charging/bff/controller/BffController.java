@@ -1,5 +1,6 @@
 package com.ev.charging.bff.controller;
 
+import com.ev.charging.bff.dto.BffViews.DirectionsResponse;
 import com.ev.charging.bff.dto.BffViews.DriverDashboardResponse;
 import com.ev.charging.bff.dto.BffViews.DriverHistoryResponse;
 import com.ev.charging.bff.dto.BffViews.ExploreStationsResponse;
@@ -11,6 +12,7 @@ import com.ev.charging.bff.dto.DownstreamViews.SessionView;
 import com.ev.charging.bff.security.BffRequestContext;
 import com.ev.charging.bff.security.BffRequestContextResolver;
 import com.ev.charging.bff.service.BffAggregationService;
+import com.ev.charging.bff.service.BffRoutingService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ContentDisposition;
@@ -36,6 +38,7 @@ import java.util.Map;
 public class BffController {
 
     private final BffAggregationService aggregationService;
+    private final BffRoutingService routingService;
     private final BffRequestContextResolver contextResolver;
 
     @GetMapping("/stations/explore")
@@ -56,6 +59,24 @@ public class BffController {
                 lat, lng, radiusKm, connector, minPowerKw, minPrice, maxPrice, page, size, estimatedKwh, ctx);
     }
 
+    @GetMapping("/explore")
+    public ExploreStationsResponse exploreNearby(
+            @RequestParam double lat,
+            @RequestParam double lng,
+            @RequestParam(defaultValue = "10.0") double radiusKm,
+            @RequestParam(required = false) String connector,
+            @RequestParam(required = false) Integer minPowerKw,
+            @RequestParam(required = false) Double minPrice,
+            @RequestParam(required = false) Double maxPrice,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "30") int size,
+            @RequestParam(required = false) BigDecimal estimatedKwh,
+            HttpServletRequest request) {
+        BffRequestContext ctx = contextResolver.resolveOptional(request);
+        return aggregationService.exploreNearbyStations(
+                lat, lng, radiusKm, connector, minPowerKw, minPrice, maxPrice, page, size, estimatedKwh, ctx);
+    }
+
     @GetMapping("/stations/{stationId}/details")
     public StationDetailsResponse getStationDetails(
             @PathVariable Long stationId,
@@ -63,6 +84,17 @@ public class BffController {
             HttpServletRequest request) {
         BffRequestContext ctx = contextResolver.resolveOptional(request);
         return aggregationService.getStationDetails(stationId, estimatedKwh, ctx);
+    }
+
+    @GetMapping("/directions")
+    public DirectionsResponse getDirections(
+            @RequestParam double originLat,
+            @RequestParam double originLng,
+            @RequestParam double destLat,
+            @RequestParam double destLng,
+            HttpServletRequest request) {
+        contextResolver.resolveOptional(request);
+        return routingService.getDrivingDirections(originLat, originLng, destLat, destLng);
     }
 
     @GetMapping("/driver/dashboard")

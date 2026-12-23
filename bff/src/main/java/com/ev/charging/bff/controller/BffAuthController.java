@@ -5,8 +5,11 @@ import com.ev.charging.bff.config.BffProperties;
 import com.ev.charging.bff.dto.BffViews.BffAuthSessionResponse;
 import com.ev.charging.bff.dto.DownstreamViews.AuthTokenView;
 import com.ev.charging.bff.dto.DownstreamViews.UserProfileView;
+import com.ev.charging.bff.security.BffJwtService;
 import com.ev.charging.bff.security.BffRequestContext;
 import com.ev.charging.bff.security.BffRequestContextResolver;
+import com.ev.charging.bff.security.GoogleIdTokenVerifier;
+import com.ev.charging.bff.security.GoogleIdTokenVerifier.VerifiedGoogleUser;
 import com.ev.charging.bff.sse.SseSubscriptionHub;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -31,6 +34,8 @@ public class BffAuthController {
 
     private final BffDownstreamGateway gateway;
     private final BffRequestContextResolver contextResolver;
+    private final BffJwtService bffJwtService;
+    private final GoogleIdTokenVerifier googleIdTokenVerifier;
     private final BffProperties properties;
     private final SseSubscriptionHub sseSubscriptionHub;
 
@@ -53,6 +58,29 @@ public class BffAuthController {
             HttpServletResponse response) {
         String traceId = contextResolver.resolveTraceId(request);
         AuthTokenView tokens = gateway.login(body, traceId);
+        writeAuthCookies(response, tokens);
+        return new BffAuthSessionResponse(true, true, tokens.expiresInSeconds(), tokens.user());
+    }
+
+    @PostMapping("/google")
+    public BffAuthSessionResponse googleLogin(
+            @RequestBody Map<String, Object> body,
+            HttpServletRequest request,
+            HttpServletResponse response) {
+        String traceId = contextResolver.resolveTraceId(request);
+        Object rawToken = body.containsKey("idToken") ? body.get("idToken") : body.get("credential");
+        String idToken = rawToken != null ? String.valueOf(rawToken) : "";
+        String requestedRole = body.get("role") != null ? String.valueOf(body.get("role")) : "DRIVER";
+
+        VerifiedGoogleUser verified = googleIdTokenVerifier.verify(idToken);
+        String internalToken = bffJwtService.mintInternalToken(null, traceId);
+        AuthTokenView tokens = gateway.authenticateGoogle(
+                verified.email(),
+                verified.name(),
+                verified.subject(),
+                requestedRole,
+                internalToken,
+                traceId);
         writeAuthCookies(response, tokens);
         return new BffAuthSessionResponse(true, true, tokens.expiresInSeconds(), tokens.user());
     }

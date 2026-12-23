@@ -64,7 +64,8 @@ public final class DownstreamViews {
             String status,
             double pricePerKwh,
             List<ConnectorSummaryView> connectors,
-            TariffSummaryView activeTariff) {
+            TariffSummaryView activeTariff,
+            String accessType) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

@@ -27,11 +27,31 @@ public interface BffDownstreamGateway {
 
     AuthTokenView login(Map<String, Object> body, String traceId);
 
+    AuthTokenView authenticateGoogle(
+            String email,
+            String name,
+            String googleSub,
+            String role,
+            String internalToken,
+            String traceId);
+
     AuthTokenView refresh(String refreshToken, String traceId);
 
     UserProfileView getMe(BffRequestContext ctx);
 
     StationSearchPageView searchStations(
+            double lat,
+            double lng,
+            double radiusKm,
+            String connector,
+            Integer minPowerKw,
+            Double minPrice,
+            Double maxPrice,
+            int page,
+            int size,
+            BffRequestContext ctx);
+
+    StationSearchPageView searchNearbyStations(
             double lat,
             double lng,
             double radiusKm,

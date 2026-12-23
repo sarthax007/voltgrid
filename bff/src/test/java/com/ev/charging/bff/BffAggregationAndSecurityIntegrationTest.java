@@ -1,6 +1,7 @@
 package com.ev.charging.bff;
 
 import com.ev.charging.bff.dto.BffViews.BffAuthSessionResponse;
+import com.ev.charging.bff.dto.BffViews.DirectionsResponse;
 import com.ev.charging.bff.dto.BffViews.DriverDashboardResponse;
 import com.ev.charging.bff.dto.BffViews.DriverHistoryResponse;
 import com.ev.charging.bff.dto.BffViews.ExploreStationsResponse;
@@ -37,7 +38,11 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.interfaces.RSAPublicKey;
 import java.time.Instant;
+import java.util.Base64;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -60,26 +65,34 @@ import static org.assertj.core.api.Assertions.assertThat;
         "voltgrid.kafka.bootstrap-servers=localhost:9092",
         "bff.clients.connect-timeout-ms=500",
         "bff.clients.read-timeout-ms=600",
-        "bff.clients.aggregation-timeout-ms=700"
+        "bff.clients.aggregation-timeout-ms=700",
+        "bff.auth.google-client-id=voltgrid-test-google-client.apps.googleusercontent.com"
 })
 class BffAggregationAndSecurityIntegrationTest {
 
     private static final String JWT_SECRET = "voltgrid-test-jwt-secret-key-at-least-32-chars";
+    private static final String GOOGLE_CLIENT_ID = "voltgrid-test-google-client.apps.googleusercontent.com";
+    private static final KeyPair GOOGLE_RSA_KEY_PAIR;
     private static final HttpServer DOWNSTREAM_STUB;
     private static final AtomicBoolean FAIL_STATION_SEARCH = new AtomicBoolean(false);
     private static final AtomicBoolean DEGRADE_AVAILABILITY = new AtomicBoolean(false);
     private static final AtomicBoolean DEGRADE_PRICING = new AtomicBoolean(false);
     private static final AtomicBoolean DEGRADE_NOTIFICATIONS = new AtomicBoolean(false);
     private static final AtomicBoolean CONFLICT_ON_BOOKING = new AtomicBoolean(false);
+    private static final java.util.concurrent.atomic.AtomicInteger OSRM_FALLBACK_HITS =
+            new java.util.concurrent.atomic.AtomicInteger(0);
     private static final Map<String, String> CAPTURED_HEADERS = new ConcurrentHashMap<>();
 
     static {
         try {
+            KeyPairGenerator kpg = KeyPairGenerator.getInstance("RSA");
+            kpg.initialize(2048);
+            GOOGLE_RSA_KEY_PAIR = kpg.generateKeyPair();
             DOWNSTREAM_STUB = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             DOWNSTREAM_STUB.setExecutor(Executors.newCachedThreadPool());
             DOWNSTREAM_STUB.createContext("/", BffAggregationAndSecurityIntegrationTest::handleStubRequest);
             DOWNSTREAM_STUB.start();
-        } catch (IOException ex) {
+        } catch (Exception ex) {
             throw new IllegalStateException("Failed to start downstream HTTP stub", ex);
         }
     }
@@ -88,6 +101,7 @@ class BffAggregationAndSecurityIntegrationTest {
     static void stubUrls(DynamicPropertyRegistry registry) {
         String baseUrl = "http://127.0.0.1:" + DOWNSTREAM_STUB.getAddress().getPort();
         registry.add("bff.clients.user-base-url", () -> baseUrl);
+        registry.add("bff.auth.google-jwks-uri", () -> baseUrl + "/oauth2/v3/certs");
         registry.add("bff.clients.station-base-url", () -> baseUrl);
         registry.add("bff.clients.availability-base-url", () -> baseUrl);
         registry.add("bff.clients.pricing-base-url", () -> baseUrl);
@@ -97,6 +111,8 @@ class BffAggregationAndSecurityIntegrationTest {
         registry.add("bff.clients.notification-base-url", () -> baseUrl);
         registry.add("bff.clients.operator-adapter-base-url", () -> baseUrl);
         registry.add("bff.clients.settlement-base-url", () -> baseUrl);
+        registry.add("bff.routing.primary-osrm-base-url", () -> baseUrl + "/osrm-down");
+        registry.add("bff.routing.fallback-osrm-base-url", () -> baseUrl);
     }
 
     @AfterAll
@@ -118,6 +134,7 @@ class BffAggregationAndSecurityIntegrationTest {
         DEGRADE_PRICING.set(false);
         DEGRADE_NOTIFICATIONS.set(false);
         CONFLICT_ON_BOOKING.set(false);
+        OSRM_FALLBACK_HITS.set(0);
         CAPTURED_HEADERS.clear();
     }
 
@@ -185,6 +202,47 @@ class BffAggregationAndSecurityIntegrationTest {
                 String.class);
         assertThat(corsResp.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(corsResp.getHeaders().getAccessControlAllowOrigin()).isEqualTo("http://localhost:5173");
+
+        // Google OAuth verifies RSA ID token against JWKS, provisions via user-service, and sets HttpOnly cookies
+        String validGoogleJwt = mintGoogleIdToken(GOOGLE_CLIENT_ID, "https://accounts.google.com", true);
+        ResponseEntity<BffAuthSessionResponse> googleResp = restTemplate.postForEntity(
+                "/api/v1/bff/auth/google",
+                Map.of("idToken", validGoogleJwt),
+                BffAuthSessionResponse.class);
+        assertThat(googleResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(googleResp.getBody()).isNotNull();
+        assertThat(googleResp.getBody().authenticated()).isTrue();
+        assertThat(googleResp.getBody().user().email()).isEqualTo("google.driver@voltgrid.io");
+        assertThat(CAPTURED_HEADERS.get("google:X-Internal-Token")).isNotBlank();
+        List<String> googleCookies = googleResp.getHeaders().get(HttpHeaders.SET_COOKIE);
+        assertThat(googleCookies).isNotNull();
+        assertThat(googleCookies).anySatisfy(c -> assertThat(c).contains("voltgrid_access=").contains("HttpOnly"));
+
+        // Mismatched audience rejects Google login cleanly with 401
+        String wrongAudJwt = mintGoogleIdToken("other-client.apps.googleusercontent.com",
+                "https://accounts.google.com", true);
+        ResponseEntity<ErrorBody> badGoogleResp = restTemplate.postForEntity(
+                "/api/v1/bff/auth/google",
+                Map.of("idToken", wrongAudJwt),
+                ErrorBody.class);
+        assertThat(badGoogleResp.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+
+        // Public /directions falls back from primary OSRM to secondary OSRM and caches in Caffeine
+        ResponseEntity<DirectionsResponse> dirFirst = restTemplate.getForEntity(
+                "/api/v1/bff/directions?originLat=18.5204&originLng=73.8567&destLat=18.4738&destLng=73.8689",
+                DirectionsResponse.class);
+        assertThat(dirFirst.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(dirFirst.getBody()).isNotNull();
+        assertThat(dirFirst.getBody().provider()).isEqualTo("OSM_DE");
+        assertThat(dirFirst.getBody().coordinates()).hasSize(2);
+        assertThat(dirFirst.getBody().steps()).hasSize(2);
+        assertThat(OSRM_FALLBACK_HITS.get()).isEqualTo(1);
+
+        ResponseEntity<DirectionsResponse> dirCached = restTemplate.getForEntity(
+                "/api/v1/bff/directions?originLat=18.5204&originLng=73.8567&destLat=18.4738&destLng=73.8689",
+                DirectionsResponse.class);
+        assertThat(dirCached.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(OSRM_FALLBACK_HITS.get()).isEqualTo(1);
     }
 
     @Test
@@ -399,10 +457,69 @@ class BffAggregationAndSecurityIntegrationTest {
                 .compact();
     }
 
+    private static String mintGoogleIdToken(String audience, String issuer, boolean emailVerified) {
+        Instant now = Instant.now();
+        return Jwts.builder()
+                .header().keyId("test-google-key-1").and()
+                .issuer(issuer)
+                .subject("google-sub-42")
+                .claim("aud", audience)
+                .claim("email", "google.driver@voltgrid.io")
+                .claim("email_verified", emailVerified)
+                .claim("name", "Google Driver")
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plusSeconds(300)))
+                .signWith(GOOGLE_RSA_KEY_PAIR.getPrivate(), Jwts.SIG.RS256)
+                .compact();
+    }
+
     private static void handleStubRequest(HttpExchange ex) throws IOException {
         String path = ex.getRequestURI().getPath();
         Headers reqHeaders = ex.getRequestHeaders();
 
+        if (path.startsWith("/osrm-down/")) {
+            writeJson(ex, 503, "{\"code\":\"OSRM_DOWN\"}");
+            return;
+        }
+        if (path.startsWith("/route/v1/driving/")) {
+            OSRM_FALLBACK_HITS.incrementAndGet();
+            writeJson(ex, 200, "{\"code\":\"Ok\",\"routes\":[{\"distance\":5420.0,\"duration\":660.0,"
+                    + "\"geometry\":{\"type\":\"LineString\",\"coordinates\":"
+                    + "[[73.8567,18.5204],[73.8689,18.4738]]},"
+                    + "\"legs\":[{\"steps\":[{\"distance\":1200,\"duration\":120,\"name\":\"Satara Rd\","
+                    + "\"maneuver\":{\"type\":\"depart\"}},"
+                    + "{\"distance\":4220,\"duration\":540,\"name\":\"Bibwewadi Rd\","
+                    + "\"maneuver\":{\"type\":\"turn\",\"modifier\":\"left\"}}]}]}]}");
+            return;
+        }
+        if ("/oauth2/v3/certs".equals(path)) {
+            RSAPublicKey pub = (RSAPublicKey) GOOGLE_RSA_KEY_PAIR.getPublic();
+            String n = Base64.getUrlEncoder().withoutPadding()
+                    .encodeToString(pub.getModulus().toByteArray());
+            String e = Base64.getUrlEncoder().withoutPadding()
+                    .encodeToString(pub.getPublicExponent().toByteArray());
+            writeJson(ex, 200, "{\"keys\":[{\"kty\":\"RSA\",\"alg\":\"RS256\",\"use\":\"sig\","
+                    + "\"kid\":\"test-google-key-1\",\"n\":\"" + n + "\",\"e\":\"" + e + "\"}]}");
+            return;
+        }
+        if ("/v1/auth/google".equals(path)) {
+            capture(reqHeaders, "google");
+            SecretKey key = Keys.hmacShaKeyFor(JWT_SECRET.getBytes(StandardCharsets.UTF_8));
+            Instant now = Instant.now();
+            String token = Jwts.builder()
+                    .subject("42")
+                    .claim("role", "DRIVER")
+                    .claim("token_type", "access")
+                    .issuedAt(Date.from(now))
+                    .expiration(Date.from(now.plusSeconds(900)))
+                    .signWith(key)
+                    .compact();
+            writeJson(ex, 200, "{\"accessToken\":\"" + token + "\",\"refreshToken\":\"ref-google-1\","
+                    + "\"tokenType\":\"Bearer\",\"expiresInSeconds\":900,"
+                    + "\"user\":{\"id\":42,\"email\":\"google.driver@voltgrid.io\",\"username\":\"google_driver\","
+                    + "\"fullName\":\"Google Driver\",\"role\":\"DRIVER\"}}");
+            return;
+        }
         if ("/v1/auth/login".equals(path)) {
             SecretKey key = Keys.hmacShaKeyFor(JWT_SECRET.getBytes(StandardCharsets.UTF_8));
             Instant now = Instant.now();

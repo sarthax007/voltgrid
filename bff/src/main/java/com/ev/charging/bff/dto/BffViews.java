@@ -50,7 +50,53 @@ public final class BffViews {
             BigDecimal estimatedTotalAmount,
             String currency,
             List<ConnectorSummaryView> connectors,
-            TariffSummaryView activeTariff) {
+            TariffSummaryView activeTariff,
+            String accessType) {
+
+        public ExploreStationItem(
+                Long id,
+                String externalId,
+                String name,
+                String address,
+                String geohash,
+                double latitude,
+                double longitude,
+                double distanceKm,
+                String operatorId,
+                String operatorName,
+                String stationStatus,
+                String liveAvailabilityStatus,
+                int freeSlots,
+                boolean staleAvailability,
+                BigDecimal quotedPricePerKwh,
+                BigDecimal basePricePerKwh,
+                BigDecimal estimatedTotalAmount,
+                String currency,
+                List<ConnectorSummaryView> connectors,
+                TariffSummaryView activeTariff) {
+            this(
+                    id,
+                    externalId,
+                    name,
+                    address,
+                    geohash,
+                    latitude,
+                    longitude,
+                    distanceKm,
+                    operatorId,
+                    operatorName,
+                    stationStatus,
+                    liveAvailabilityStatus,
+                    freeSlots,
+                    staleAvailability,
+                    quotedPricePerKwh,
+                    basePricePerKwh,
+                    estimatedTotalAmount,
+                    currency,
+                    connectors,
+                    activeTariff,
+                    "public");
+        }
     }
 
     public record ExploreStationsResponse(
@@ -164,5 +210,21 @@ public final class BffViews {
             String status,
             double pricePerKwh,
             List<ConnectorSummaryView> connectors) {
+    }
+
+    public record DirectionsStepView(
+            String instruction,
+            double distanceMeters,
+            double durationSeconds,
+            String roadName) {
+    }
+
+    public record DirectionsResponse(
+            List<List<Double>> coordinates,
+            double distanceKm,
+            double durationMin,
+            List<DirectionsStepView> steps,
+            String provider,
+            boolean estimated) {
     }
 }
