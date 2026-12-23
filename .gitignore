@@ -43,4 +43,10 @@ logs/
 
 # OS
 .DS_Store
-Thumbs.db
+Thumbs.db.env.*
+!.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+*.pem
+*.key
