@@ -1,0 +1,1174 @@
+[
+  {
+    "externalId": "VERIFIED-IN-PMC-KARVENAGAR",
+    "name": "Bijlify Charging Station — Karve Nagar",
+    "address": "Hingne Khurd, Karve Nagar, Pune 411052",
+    "latitude": 18.4916,
+    "longitude": 73.8214,
+    "operatorName": "Bijlify",
+    "accessType": "public",
+    "pricePerKwh": 18.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-PMC-KOTHRUD-YCHAVAN",
+    "name": "PMC / Bijlify EV Charging — Yashwantrao Chavan Natyagruha",
+    "address": "Near DP Rd, Kothrud, Pune 411038",
+    "latitude": 18.5042,
+    "longitude": 73.8165,
+    "operatorName": "PMC / Bijlify",
+    "accessType": "public",
+    "pricePerKwh": 17.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-PMC-ERANDWANE-SNDT",
+    "name": "PMC / Bijlify EV Charging — SNDT Water Supply Office",
+    "address": "11, Khilarewadi, Erandwane, Pune 411004",
+    "latitude": 18.5086,
+    "longitude": 73.8312,
+    "operatorName": "PMC / Bijlify",
+    "accessType": "public",
+    "pricePerKwh": 17.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 50, "chargerCount": 1 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-TATAPOWER-SINHAGAD",
+    "name": "Nikol / Tata Power EV Charging — Sinhagad Road",
+    "address": "Pandurang Industrial Area, Sinhagad Rd, Pune 411051",
+    "latitude": 18.4742,
+    "longitude": 73.8229,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 19.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-PMC-DECCAN-HIRWAI",
+    "name": "PMC / Bijlify EV Charging — Hirwai Garden Parking",
+    "address": "Prabhat Rd, Deccan Gymkhana, Pune 411004",
+    "latitude": 18.5159,
+    "longitude": 73.8364,
+    "operatorName": "PMC / Bijlify",
+    "accessType": "public",
+    "pricePerKwh": 17.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-PMC-FCRD-MILLENNIUM",
+    "name": "PMC / Bijlify EV Charging — Millennium Plaza",
+    "address": "Fergusson College Rd, Shivajinagar, Pune 411004",
+    "latitude": 18.5228,
+    "longitude": 73.8414,
+    "operatorName": "PMC / Bijlify",
+    "accessType": "public",
+    "pricePerKwh": 18.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-PMC-JMRD-BALGANDHARVA",
+    "name": "PMC / Bijlify EV Charging — Balgandharva Natyagruha",
+    "address": "JM Rd, Shivajinagar, Pune 411005",
+    "latitude": 18.5214,
+    "longitude": 73.8476,
+    "operatorName": "PMC / Bijlify",
+    "accessType": "public",
+    "pricePerKwh": 18.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-CHARGEZONE-JWMARRIOTT",
+    "name": "ChargeZone x BMW Charging — JW Marriott",
+    "address": "Senapati Bapat Rd, Model Colony, Shivajinagar, Pune 411016",
+    "latitude": 18.5322,
+    "longitude": 73.8297,
+    "operatorName": "ChargeZone",
+    "accessType": "public",
+    "pricePerKwh": 21.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-BIJLIFY-BIBWEWADI",
+    "name": "Bijlify Charging Station",
+    "address": "667, Shree Mahalaxmi Nagar, Chaitraban, Bibwewadi, Pune 411037",
+    "latitude": 18.4775,
+    "longitude": 73.8615,
+    "operatorName": "Bijlify",
+    "accessType": "public",
+    "pricePerKwh": 18.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 1 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-BIJLIFY-SAHAKAR",
+    "name": "Bijlify Charging Station",
+    "address": "Vivek Society, Sahakar Nagar, Padmavati Nagar, Pune 411009",
+    "latitude": 18.4868,
+    "longitude": 73.8542,
+    "operatorName": "Bijlify",
+    "accessType": "public",
+    "pricePerKwh": 18.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 7, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-ATHER-MARKETYARD",
+    "name": "Ather Grid Charging Station",
+    "address": "CTS No. 3224, New Era Society, Market Yard, Bibwewadi, Pune 411037",
+    "latitude": 18.4832,
+    "longitude": 73.8665,
+    "operatorName": "Ather Energy",
+    "accessType": "public",
+    "pricePerKwh": 16.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 },
+      { "connectorType": "BHARAT_AC001", "maxPowerKw": 3, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-ATHER-SATARARD",
+    "name": "Ather Grid Charging Station",
+    "address": "Pune-Satara Rd, Opp. Ranka Jewellers, Next to Anna Bhau Sathe Auditorium, Bibwewadi, Pune 411009",
+    "latitude": 18.4895,
+    "longitude": 73.8576,
+    "operatorName": "Ather Energy",
+    "accessType": "public",
+    "pricePerKwh": 16.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 },
+      { "connectorType": "BHARAT_AC001", "maxPowerKw": 3, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-JIJAI-BIBWEWADI",
+    "name": "Jijai Complex EV Charging Station",
+    "address": "580/2A/1, Opp. Solitaire World, Bibwewadi-Kondhwa Rd, Pune 411037",
+    "latitude": 18.4738,
+    "longitude": 73.8689,
+    "operatorName": "Jijai EV Hub",
+    "accessType": "public",
+    "pricePerKwh": 17.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 50, "chargerCount": 1 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-SAMKUEV-KONDHWA",
+    "name": "Samkuev Charging Station",
+    "address": "64/6, VIIT College Rd, Gokul Nagar, Kondhwa Budruk, Pune 411046",
+    "latitude": 18.4602,
+    "longitude": 73.8836,
+    "operatorName": "Samkuev",
+    "accessType": "public",
+    "pricePerKwh": 17.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 30, "chargerCount": 1 },
+      { "connectorType": "BHARAT_AC001", "maxPowerKw": 3, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-BOLT-DHANKAWADI",
+    "name": "Bolt.Earth Charging Station",
+    "address": "28, Raghav Nagar, Chaitanya Nagar, Dhankawadi, Pune 411043",
+    "latitude": 18.4678,
+    "longitude": 73.8565,
+    "operatorName": "Bolt.Earth",
+    "accessType": "public",
+    "pricePerKwh": 15.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "TYPE_2", "maxPowerKw": 7, "chargerCount": 2 },
+      { "connectorType": "BHARAT_AC001", "maxPowerKw": 3, "chargerCount": 4 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-TATAPOWER-SWARGATE",
+    "name": "Tata Power EZ Charge",
+    "address": "Swargate / Satara Road Hub, Pune 411042",
+    "latitude": 18.5018,
+    "longitude": 73.8588,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 19.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-TATAPOWER-KATRAJ",
+    "name": "Tata Power EZ Charge",
+    "address": "Katraj-Kondhwa Bypass Hub, Katraj, Pune 411046",
+    "latitude": 18.4529,
+    "longitude": 73.8652,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 19.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-STATIQ-KP",
+    "name": "Statiq EV Charging Hub",
+    "address": "Koregaon Park / Bund Garden Rd, Pune 411001",
+    "latitude": 18.5362,
+    "longitude": 73.894,
+    "operatorName": "Statiq",
+    "accessType": "public",
+    "pricePerKwh": 19.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 },
+      { "connectorType": "BHARAT_AC001", "maxPowerKw": 3, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-TATAPOWER-HADAPSAR",
+    "name": "Tata Power EZ Charge — Amanora / Hadapsar",
+    "address": "Magarpatta / Amanora Park Town Rd, Hadapsar, Pune 411028",
+    "latitude": 18.5186,
+    "longitude": 73.9369,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 19.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-STATIQ-VIMANNAGAR",
+    "name": "Statiq EV Hub — Phoenix Marketcity",
+    "address": "Nagar Rd, Clover Park, Viman Nagar, Pune 411014",
+    "latitude": 18.5622,
+    "longitude": 73.9168,
+    "operatorName": "Statiq",
+    "accessType": "public",
+    "pricePerKwh": 19.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-CHARGEZONE-BANER",
+    "name": "ChargeZone Fast Hub — Baner High Street",
+    "address": "Baner Rd, Pan Card Club Rd, Baner, Pune 411045",
+    "latitude": 18.5592,
+    "longitude": 73.7868,
+    "operatorName": "ChargeZone",
+    "accessType": "public",
+    "pricePerKwh": 20.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 150, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-TATAPOWER-HINJAWADI",
+    "name": "Tata Power EZ Charge — Hinjawadi Phase 1",
+    "address": "Rajiv Gandhi Infotech Park, Phase 1, Hinjawadi, Pune 411057",
+    "latitude": 18.5913,
+    "longitude": 73.7389,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 19.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-JIOBP-TATHAWADE",
+    "name": "Jio-bp pulse — Tathawade Mumbai-Pune Hwy",
+    "address": "Old Mumbai-Pune Hwy, Near Wakad / Tathawade, Pune 411033",
+    "latitude": 18.6285,
+    "longitude": 73.7495,
+    "operatorName": "Jio-bp pulse",
+    "accessType": "public",
+    "pricePerKwh": 19.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 150, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-JIOBP-BKC",
+    "name": "Jio-bp pulse — Jio World Drive BKC",
+    "address": "Maker Maxity, Bandra Kurla Complex, Bandra East, Mumbai 400051",
+    "latitude": 19.0668,
+    "longitude": 72.8617,
+    "operatorName": "Jio-bp pulse",
+    "accessType": "public",
+    "pricePerKwh": 21.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 180, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 4 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-ATHER-BANDRA-WEST",
+    "name": "Ather Grid — Bandra Linking Road",
+    "address": "Linking Rd, Near National College, Bandra West, Mumbai 400050",
+    "latitude": 19.0631,
+    "longitude": 72.8347,
+    "operatorName": "Ather Energy",
+    "accessType": "public",
+    "pricePerKwh": 16.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 },
+      { "connectorType": "BHARAT_AC001", "maxPowerKw": 3, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-TATAPOWER-WORLI",
+    "name": "Tata Power EZ Charge — Worli Sea Face",
+    "address": "Dr Annie Besant Rd, Worli / Prabhadevi, Mumbai 400018",
+    "latitude": 19.0085,
+    "longitude": 72.8168,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 20.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-CHARGEZONE-LOWERPAREL",
+    "name": "ChargeZone Superhub — Phoenix Palladium",
+    "address": "Senapati Bapat Marg, Lower Parel, Mumbai 400013",
+    "latitude": 18.9946,
+    "longitude": 72.8245,
+    "operatorName": "ChargeZone",
+    "accessType": "public",
+    "pricePerKwh": 21.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 150, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-TATAPOWER-NARIMAN",
+    "name": "Tata Power EZ Charge — Nariman Point / Colaba",
+    "address": "Barrister Rajni Patel Marg, Nariman Point, Mumbai 400021",
+    "latitude": 18.9254,
+    "longitude": 72.8242,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 20.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-STATIQ-DADAR",
+    "name": "Statiq EV Hub — Dadar / Matunga East",
+    "address": "Dr Babasaheb Ambedkar Rd, Dadar TT Circle, Mumbai 400014",
+    "latitude": 19.0195,
+    "longitude": 72.8479,
+    "operatorName": "Statiq",
+    "accessType": "public",
+    "pricePerKwh": 19.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-JIOBP-CHEMBUR",
+    "name": "Jio-bp pulse — Chembur Eastern Freeway",
+    "address": "Sion-Trombay Rd, Diamond Garden, Chembur, Mumbai 400071",
+    "latitude": 19.0528,
+    "longitude": 72.8998,
+    "operatorName": "Jio-bp pulse",
+    "accessType": "public",
+    "pricePerKwh": 19.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-STATIQ-GHATKOPAR",
+    "name": "Statiq EV Plaza — R City Mall Ghatkopar",
+    "address": "LBS Marg, Amrut Nagar, Ghatkopar West, Mumbai 400086",
+    "latitude": 19.0998,
+    "longitude": 72.9165,
+    "operatorName": "Statiq",
+    "accessType": "public",
+    "pricePerKwh": 19.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 4 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-TATAPOWER-POWAI",
+    "name": "Tata Power EZ Charge — Hiranandani Powai",
+    "address": "Central Ave, Hiranandani Gardens, Powai, Mumbai 400076",
+    "latitude": 19.1197,
+    "longitude": 72.9051,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 20.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-CHARGEZONE-ANDHERIEAST",
+    "name": "ChargeZone Hub — Andheri East MIDC / Chakala",
+    "address": "Andheri-Kurla Rd, Chakala MIDC, Andheri East, Mumbai 400093",
+    "latitude": 19.1136,
+    "longitude": 72.8697,
+    "operatorName": "ChargeZone",
+    "accessType": "public",
+    "pricePerKwh": 20.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-ATHER-ANDHERIWEST",
+    "name": "Ather Grid — Lokhandwala Andheri West",
+    "address": "Lokhandwala Complex Rd, Andheri West, Mumbai 400053",
+    "latitude": 19.1422,
+    "longitude": 72.8258,
+    "operatorName": "Ather Energy",
+    "accessType": "public",
+    "pricePerKwh": 16.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 },
+      { "connectorType": "BHARAT_AC001", "maxPowerKw": 3, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-JIOBP-AIRPORT",
+    "name": "Jio-bp pulse — Mumbai Airport T2 Vile Parle",
+    "address": "Sahar Elevated Rd, Vile Parle East, Mumbai 400099",
+    "latitude": 19.0974,
+    "longitude": 72.8745,
+    "operatorName": "Jio-bp pulse",
+    "accessType": "public",
+    "pricePerKwh": 21.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 180, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-TATAPOWER-GOREGAON",
+    "name": "Tata Power EZ Charge — Oberoi Mall Goregaon",
+    "address": "Western Express Hwy, Goregaon East, Mumbai 400063",
+    "latitude": 19.1738,
+    "longitude": 72.8606,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 19.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-STATIQ-MALAD",
+    "name": "Statiq Fast Hub — Inorbit Mall Malad",
+    "address": "New Link Rd, Malad West, Mumbai 400064",
+    "latitude": 19.1726,
+    "longitude": 72.8358,
+    "operatorName": "Statiq",
+    "accessType": "public",
+    "pricePerKwh": 19.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-BOLT-KANDIVALI",
+    "name": "Bolt.Earth Charging — Thakur Complex Kandivali",
+    "address": "Thakur Village, Kandivali East, Mumbai 400101",
+    "latitude": 19.2096,
+    "longitude": 72.8726,
+    "operatorName": "Bolt.Earth",
+    "accessType": "public",
+    "pricePerKwh": 15.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 },
+      { "connectorType": "BHARAT_AC001", "maxPowerKw": 3, "chargerCount": 4 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-TATAPOWER-BORIVALI",
+    "name": "Tata Power EZ Charge — Borivali WEH",
+    "address": "Western Express Hwy, Magathane, Borivali East, Mumbai 400066",
+    "latitude": 19.2288,
+    "longitude": 72.8634,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 19.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-BIJLIFY-MULUND",
+    "name": "Bijlify Charging Station — Mulund West",
+    "address": "LBS Marg, Johnson & Johnson Corner, Mulund West, Mumbai 400080",
+    "latitude": 19.1724,
+    "longitude": 72.9502,
+    "operatorName": "Bijlify",
+    "accessType": "public",
+    "pricePerKwh": 18.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-TATAPOWER-THANE-VIVIANA",
+    "name": "Tata Power EZ Charge — Viviana Mall Thane",
+    "address": "Eastern Express Hwy, Majiwada, Thane West 400601",
+    "latitude": 19.2089,
+    "longitude": 72.9718,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 19.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-STATIQ-THANE-GB",
+    "name": "Statiq Fast Hub — Ghodbunder Rd Thane",
+    "address": "Ghodbunder Rd, Kasarvadavali, Thane West 400615",
+    "latitude": 19.2662,
+    "longitude": 72.9675,
+    "operatorName": "Statiq",
+    "accessType": "public",
+    "pricePerKwh": 19.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-CHARGEZONE-VASHI",
+    "name": "ChargeZone EV Hub — Inorbit Mall Vashi",
+    "address": "Palm Beach Rd, Sector 30A, Vashi, Navi Mumbai 400703",
+    "latitude": 19.0658,
+    "longitude": 73.0005,
+    "operatorName": "ChargeZone",
+    "accessType": "public",
+    "pricePerKwh": 20.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-BIJLIFY-SANPADA",
+    "name": "Bijlify Fast Hub — Sanpada Palm Beach Rd",
+    "address": "Palm Beach Marg, Sector 18, Sanpada, Navi Mumbai 400705",
+    "latitude": 19.0554,
+    "longitude": 73.0112,
+    "operatorName": "Bijlify",
+    "accessType": "public",
+    "pricePerKwh": 18.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-JIOBP-SEAWOODS",
+    "name": "Jio-bp pulse — Seawoods Grand Central",
+    "address": "Sector 40, Nerul / Seawoods, Navi Mumbai 400706",
+    "latitude": 19.0222,
+    "longitude": 73.0185,
+    "operatorName": "Jio-bp pulse",
+    "accessType": "public",
+    "pricePerKwh": 20.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-TATAPOWER-KHARGHAR",
+    "name": "Tata Power EZ Charge — Kharghar Central Park",
+    "address": "Sector 23, Near Central Park, Kharghar, Navi Mumbai 410210",
+    "latitude": 19.0472,
+    "longitude": 73.0695,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 19.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-MUM-STATIQ-PANVEL",
+    "name": "Statiq Expressway Plaza — Panvel Junction",
+    "address": "Old Mumbai-Pune Hwy, Kalamboli / Panvel, Navi Mumbai 410206",
+    "latitude": 18.9992,
+    "longitude": 73.1128,
+    "operatorName": "Statiq",
+    "accessType": "public",
+    "pricePerKwh": 19.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 150, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-EXPWY-KHALAPUR",
+    "name": "Tata Power Ultra-Fast — Khalapur Food Mall",
+    "address": "Yashwantrao Chavan Expressway, Khalapur Toll Plaza, Maharashtra 410203",
+    "latitude": 18.8286,
+    "longitude": 73.2682,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 20.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 180, "chargerCount": 6 },
+      { "connectorType": "CHADEMO", "maxPowerKw": 50, "chargerCount": 1 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-BLR-ATHER-INDIRANAGAR",
+    "name": "Ather Grid — Indiranagar 100 Feet Rd",
+    "address": "100 Feet Rd, HAL 2nd Stage, Indiranagar, Bengaluru 560038",
+    "latitude": 12.9784,
+    "longitude": 77.6408,
+    "operatorName": "Ather Energy",
+    "accessType": "public",
+    "pricePerKwh": 16.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 4 },
+      { "connectorType": "BHARAT_AC001", "maxPowerKw": 3, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-BLR-STATIQ-KORAMANGALA",
+    "name": "Statiq Fast Hub — Koramangala Sony Signal",
+    "address": "80 Feet Rd, 4th Block, Koramangala, Bengaluru 560034",
+    "latitude": 12.9352,
+    "longitude": 77.6245,
+    "operatorName": "Statiq",
+    "accessType": "public",
+    "pricePerKwh": 18.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-BLR-TATAPOWER-MGROAD",
+    "name": "Tata Power EZ Charge — MG Road / Brigade Rd",
+    "address": "Mahatma Gandhi Rd, Shanthala Nagar, Bengaluru 560001",
+    "latitude": 12.9756,
+    "longitude": 77.6066,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 19.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-BLR-JIOBP-WHITEFIELD",
+    "name": "Jio-bp pulse — Whitefield Phoenix Marketcity",
+    "address": "ITPL Main Rd, Mahadevapura / Whitefield, Bengaluru 560048",
+    "latitude": 12.9966,
+    "longitude": 77.6968,
+    "operatorName": "Jio-bp pulse",
+    "accessType": "public",
+    "pricePerKwh": 20.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 150, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-BLR-TATAPOWER-ECITY",
+    "name": "Tata Power EZ Charge — Electronic City Phase 1",
+    "address": "Hosur Rd, Konappana Agrahara, Electronic City Phase 1, Bengaluru 560100",
+    "latitude": 12.8452,
+    "longitude": 77.6602,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 19.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-BLR-CHARGEZONE-HSR",
+    "name": "ChargeZone Fast Hub — HSR Layout Sector 2",
+    "address": "27th Main Rd, Sector 2, HSR Layout, Bengaluru 560102",
+    "latitude": 12.9116,
+    "longitude": 77.6474,
+    "operatorName": "ChargeZone",
+    "accessType": "public",
+    "pricePerKwh": 20.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-BLR-BOLT-JAYANAGAR",
+    "name": "Bolt.Earth Charging — Jayanagar 4th Block",
+    "address": "11th Main Rd, 4th Block, Jayanagar, Bengaluru 560011",
+    "latitude": 12.9279,
+    "longitude": 77.5838,
+    "operatorName": "Bolt.Earth",
+    "accessType": "public",
+    "pricePerKwh": 15.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 },
+      { "connectorType": "BHARAT_AC001", "maxPowerKw": 3, "chargerCount": 4 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-BLR-STATIQ-ORION",
+    "name": "Statiq Fast Hub — Orion Mall Malleswaram",
+    "address": "Dr Rajkumar Rd, Rajajinagar / Malleswaram, Bengaluru 560055",
+    "latitude": 13.011,
+    "longitude": 77.5549,
+    "operatorName": "Statiq",
+    "accessType": "public",
+    "pricePerKwh": 19.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-BLR-TATAPOWER-HEBBAL",
+    "name": "Tata Power EZ Charge — Hebbal Outer Ring Rd",
+    "address": "Outer Ring Rd, Near Esteem Mall, Hebbal, Bengaluru 560024",
+    "latitude": 13.0478,
+    "longitude": 77.5944,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 19.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-BLR-ATHER-YELAHANKA",
+    "name": "Ather Grid — Yelahanka New Town",
+    "address": "Major Sandeep Unnikrishnan Rd, Yelahanka, Bengaluru 560064",
+    "latitude": 13.1007,
+    "longitude": 77.5963,
+    "operatorName": "Ather Energy",
+    "accessType": "public",
+    "pricePerKwh": 16.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 },
+      { "connectorType": "BHARAT_AC001", "maxPowerKw": 3, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-BLR-JIOBP-KIAL",
+    "name": "Jio-bp pulse — Kempegowda Airport Rd",
+    "address": "NH 44 Kempegowda International Airport Rd, Devanahalli, Bengaluru 562110",
+    "latitude": 13.1986,
+    "longitude": 77.7066,
+    "operatorName": "Jio-bp pulse",
+    "accessType": "public",
+    "pricePerKwh": 20.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 180, "chargerCount": 6 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-BLR-CHARGEZONE-SADASHIVANAGAR",
+    "name": "ChargeZone EV Hub — Sadashivanagar",
+    "address": "Bellary Rd, Sankey Tank, Sadashivanagar, Bengaluru 560080",
+    "latitude": 13.0068,
+    "longitude": 77.5792,
+    "operatorName": "ChargeZone",
+    "accessType": "public",
+    "pricePerKwh": 20.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-BLR-BIJLIFY-RAJAJINAGAR",
+    "name": "Bijlify Fast Hub — Rajajinagar Chord Rd",
+    "address": "10th Cross, 1st Block, Rajajinagar, Bengaluru 560010",
+    "latitude": 12.9914,
+    "longitude": 77.5528,
+    "operatorName": "Bijlify",
+    "accessType": "public",
+    "pricePerKwh": 18.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-BLR-STATIQ-BELLANDUR",
+    "name": "Statiq Hub — Bellandur EcoSpace",
+    "address": "Outer Ring Rd, Bellandur, Bengaluru 560103",
+    "latitude": 12.927,
+    "longitude": 77.6808,
+    "operatorName": "Statiq",
+    "accessType": "public",
+    "pricePerKwh": 19.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-BLR-TATAPOWER-SARJAPUR",
+    "name": "Tata Power EZ Charge — Sarjapur Main Rd",
+    "address": "Sarjapur Main Rd, Kaikondrahalli, Bengaluru 560035",
+    "latitude": 12.9102,
+    "longitude": 77.6775,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 19.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-DEL-STATIQ-CP",
+    "name": "Statiq Fast Hub — Connaught Place",
+    "address": "Outer Circle, Block M, Connaught Place, New Delhi 110001",
+    "latitude": 28.6328,
+    "longitude": 77.2197,
+    "operatorName": "Statiq",
+    "accessType": "public",
+    "pricePerKwh": 18.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-DEL-JIOBP-AEROCITY",
+    "name": "Jio-bp pulse — IGI Aerocity Hub",
+    "address": "Asset Area 12, Hospitality District, Aerocity, New Delhi 110037",
+    "latitude": 28.5504,
+    "longitude": 77.1211,
+    "operatorName": "Jio-bp pulse",
+    "accessType": "public",
+    "pricePerKwh": 20.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 180, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-DEL-TATAPOWER-KHANMARKET",
+    "name": "Tata Power EZ Charge — Khan Market / India Gate",
+    "address": "Rabindra Nagar, Khan Market, New Delhi 110003",
+    "latitude": 28.6001,
+    "longitude": 77.227,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 19.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-DEL-BOLT-KAROLBAGH",
+    "name": "Bolt.Earth Charging — Karol Bagh",
+    "address": "Ajmal Khan Rd, Block 10, Karol Bagh, New Delhi 110005",
+    "latitude": 28.6519,
+    "longitude": 77.1909,
+    "operatorName": "Bolt.Earth",
+    "accessType": "public",
+    "pricePerKwh": 15.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 },
+      { "connectorType": "BHARAT_AC001", "maxPowerKw": 3, "chargerCount": 4 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-NCR-STATIQ-CYBERHUB",
+    "name": "Statiq Ultra-Fast — DLF Cyber Hub Gurugram",
+    "address": "DLF Phase 2, NH 48, Sector 24, Gurugram 122002",
+    "latitude": 28.495,
+    "longitude": 77.0895,
+    "operatorName": "Statiq",
+    "accessType": "public",
+    "pricePerKwh": 19.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 150, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 4 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-NCR-CHARGEZONE-SOHNARD",
+    "name": "ChargeZone Hub — Sohna Road Gurugram",
+    "address": "Badshahpur Sohna Rd Hwy, Sector 49, Gurugram 122018",
+    "latitude": 28.4148,
+    "longitude": 77.0419,
+    "operatorName": "ChargeZone",
+    "accessType": "public",
+    "pricePerKwh": 20.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-NCR-TATAPOWER-NOIDA18",
+    "name": "Tata Power EZ Charge — Sector 18 Noida",
+    "address": "DND Flyway Link, Sector 18, Noida 201301",
+    "latitude": 28.5708,
+    "longitude": 77.3261,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 19.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-NCR-JIOBP-PARICHOWK",
+    "name": "Jio-bp pulse — Greater Noida Pari Chowk",
+    "address": "Yamuna Expy Approach, Knowledge Park II, Greater Noida 201310",
+    "latitude": 28.4648,
+    "longitude": 77.5112,
+    "operatorName": "Jio-bp pulse",
+    "accessType": "public",
+    "pricePerKwh": 19.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 150, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-HYD-TATAPOWER-HITEC",
+    "name": "Tata Power EZ Charge — HITEC City Madhapur",
+    "address": "Mindspace Cyberabad Rd, HITEC City, Hyderabad 500081",
+    "latitude": 17.4435,
+    "longitude": 78.3772,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 19.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-HYD-JIOBP-GACHIBOWLI",
+    "name": "Jio-bp pulse — Gachibowli Financial District",
+    "address": "Nanakramguda ORR Junction, Gachibowli, Hyderabad 500032",
+    "latitude": 17.4239,
+    "longitude": 78.3489,
+    "operatorName": "Jio-bp pulse",
+    "accessType": "public",
+    "pricePerKwh": 19.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 150, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-HYD-STATIQ-JUBILEEHILLS",
+    "name": "Statiq Fast Hub — Jubilee Hills Rd No 36",
+    "address": "Road No 36, Jubilee Hills, Hyderabad 500033",
+    "latitude": 17.4316,
+    "longitude": 78.4092,
+    "operatorName": "Statiq",
+    "accessType": "public",
+    "pricePerKwh": 19.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-HYD-ATHER-BANJARAHILLS",
+    "name": "Ather Grid — Banjara Hills Rd No 12",
+    "address": "Road No 12, Banjara Hills, Hyderabad 500034",
+    "latitude": 17.4126,
+    "longitude": 78.4398,
+    "operatorName": "Ather Energy",
+    "accessType": "public",
+    "pricePerKwh": 16.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 },
+      { "connectorType": "BHARAT_AC001", "maxPowerKw": 3, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-CHN-CHARGEZONE-ANNANAGAR",
+    "name": "ChargeZone EV Hub — Anna Nagar West",
+    "address": "2nd Ave, Anna Nagar, Chennai 600040",
+    "latitude": 13.085,
+    "longitude": 80.2101,
+    "operatorName": "ChargeZone",
+    "accessType": "public",
+    "pricePerKwh": 19.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-CHN-TATAPOWER-OMR",
+    "name": "Tata Power EZ Charge — OMR Sholinganallur",
+    "address": "Old Mahabalipuram Rd, Sholinganallur, Chennai 600119",
+    "latitude": 12.901,
+    "longitude": 80.2279,
+    "operatorName": "Tata Power",
+    "accessType": "public",
+    "pricePerKwh": 19.0,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 120, "chargerCount": 4 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  },
+  {
+    "externalId": "VERIFIED-IN-CHN-STATIQ-VELACHERY",
+    "name": "Statiq Fast Hub — Phoenix Marketcity Chennai",
+    "address": "Velachery Main Rd, Velachery / T. Nagar Corridor, Chennai 600042",
+    "latitude": 12.9916,
+    "longitude": 80.2169,
+    "operatorName": "Statiq",
+    "accessType": "public",
+    "pricePerKwh": 18.5,
+    "hours": "24/7",
+    "connectors": [
+      { "connectorType": "CCS2", "maxPowerKw": 60, "chargerCount": 2 },
+      { "connectorType": "TYPE_2", "maxPowerKw": 22, "chargerCount": 2 }
+    ]
+  }
+]

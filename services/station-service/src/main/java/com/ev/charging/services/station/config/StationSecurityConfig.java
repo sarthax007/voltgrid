@@ -35,7 +35,12 @@ public class StationSecurityConfig {
                                 "/actuator/metrics/**",
                                 "/actuator/prometheus")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/v1/stations/**", "/v1/operators/**", "/v1/tariffs/**")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/v1/stations/**",
+                                "/api/v1/stations/**",
+                                "/v1/operators/**",
+                                "/v1/tariffs/**")
                         .permitAll()
                         .requestMatchers("/v1/operators/**", "/v1/stations/**", "/v1/chargers/**", "/v1/tariffs/**")
                         .hasAnyRole("OPERATOR", "ADMIN")

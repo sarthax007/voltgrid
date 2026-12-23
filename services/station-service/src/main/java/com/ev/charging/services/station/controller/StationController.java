@@ -7,6 +7,7 @@ import com.ev.charging.services.station.dto.StationDetailDto;
 import com.ev.charging.services.station.dto.StationRequest;
 import com.ev.charging.services.station.dto.StationSearchPageDto;
 import com.ev.charging.services.station.security.StationUserPrincipal;
+import com.ev.charging.services.station.service.GlobalOverpassEvService;
 import com.ev.charging.services.station.service.StationGeoSearchService;
 import com.ev.charging.services.station.service.StationManagementService;
 import jakarta.validation.Valid;
@@ -28,6 +29,7 @@ public class StationController {
 
     private final StationManagementService managementService;
     private final StationGeoSearchService geoSearchService;
+    private final GlobalOverpassEvService globalOverpassEvService;
 
     @RequestMapping(value = "/search", method = RequestMethod.GET)
     public StationSearchPageDto searchStations(
@@ -41,6 +43,21 @@ public class StationController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return geoSearchService.search(
+                lat, lng, radiusKm, connector, minPowerKw, minPrice, maxPrice, page, size);
+    }
+
+    @RequestMapping(value = "/nearby", method = RequestMethod.GET)
+    public StationSearchPageDto nearbyStations(
+            @RequestParam double lat,
+            @RequestParam double lng,
+            @RequestParam(defaultValue = "10.0") double radiusKm,
+            @RequestParam(required = false) String connector,
+            @RequestParam(required = false) Integer minPowerKw,
+            @RequestParam(required = false) Double minPrice,
+            @RequestParam(required = false) Double maxPrice,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "30") int size) {
+        return globalOverpassEvService.searchNearby(
                 lat, lng, radiusKm, connector, minPowerKw, minPrice, maxPrice, page, size);
     }
 

@@ -54,6 +54,7 @@ public class StationManagementService {
     private final StationOutboxEventRepository outboxEventRepository;
     private final ObjectMapper objectMapper;
     private final TwoTierCacheService cacheService;
+    private final OsmStationDetailStore osmStationDetailStore;
 
     @Transactional
     public OperatorDto createOperator(OperatorRequest request, StationUserPrincipal principal) {
@@ -169,6 +170,11 @@ public class StationManagementService {
     }
 
     public StationDetailDto getStationDetail(Long stationId) {
+        if (stationId != null && stationId < 0) {
+            return osmStationDetailStore.get(stationId)
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "OSM station detail expired or not found: " + stationId));
+        }
         return cacheService.getOrLoadStation(stationId, () -> loadStationDetailFromDb(stationId));
     }
 

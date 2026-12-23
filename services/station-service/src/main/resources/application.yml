@@ -82,9 +82,31 @@ voltgrid:
 station:
   seed:
     enabled: ${STATION_SEED_ENABLED:false}
+  verified-india:
+    enabled: ${STATION_VERIFIED_INDIA_ENABLED:true}
+  overpass:
+    enabled: ${STATION_OVERPASS_ENABLED:true}
+    url: ${STATION_OVERPASS_URL:https://overpass-api.de/api/interpreter}
+    fallback-url: ${STATION_OVERPASS_FALLBACK_URL:https://overpass.kumi.systems/api/interpreter}
+    connect-timeout-ms: ${STATION_OVERPASS_CONNECT_TIMEOUT_MS:1500}
+    read-timeout-ms: ${STATION_OVERPASS_READ_TIMEOUT_MS:2500}
+    cache-ttl-seconds: ${STATION_OVERPASS_CACHE_TTL_SECONDS:600}
+  nominatim:
+    enabled: ${STATION_NOMINATIM_ENABLED:false}
+    reverse-url: ${STATION_NOMINATIM_REVERSE_URL:https://nominatim.openstreetmap.org/reverse}
   cache:
     l1-min-ttl-seconds: ${STATION_CACHE_L1_MIN_TTL_SECONDS:300}
     l1-max-ttl-seconds: ${STATION_CACHE_L1_MAX_TTL_SECONDS:600}
     l1-max-size: ${STATION_CACHE_L1_MAX_SIZE:10000}
     search-min-ttl-seconds: ${STATION_CACHE_SEARCH_MIN_TTL_SECONDS:30}
     search-max-ttl-seconds: ${STATION_CACHE_SEARCH_MAX_TTL_SECONDS:60}
+
+openchargemap:
+  api-key: ${OPEN_CHARGE_MAP_API_KEY:}
+  url: ${OPEN_CHARGE_MAP_URL:https://api.openchargemap.io/v3/poi/}
+
+mappls:
+  client-id: ${MAPPLS_CLIENT_ID:}
+  client-secret: ${MAPPLS_CLIENT_SECRET:}
+  token-url: ${MAPPLS_TOKEN_URL:https://outpost.mapmyindia.com/api/security/oauth/token}
+  nearby-url: ${MAPPLS_NEARBY_URL:https://atlas.mappls.com/api/places/nearby/json}
